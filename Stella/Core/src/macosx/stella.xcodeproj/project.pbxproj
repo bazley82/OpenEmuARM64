@@ -2335,7 +2335,7 @@
 				);
 				PRODUCT_NAME = Stella;
 				SECTORDER_FLAGS = "";
-				VALID_ARCHS = "i386 ppc";
+				VALID_ARCHS = arm64;
 				WARNING_CFLAGS = (
 					"-Wmost",
 					"-Wno-four-char-constants",
@@ -2397,7 +2397,7 @@
 				);
 				PRODUCT_NAME = Stella;
 				SECTORDER_FLAGS = "";
-				VALID_ARCHS = "i386 ppc";
+				VALID_ARCHS = arm64;
 				WARNING_CFLAGS = (
 					"-Wmost",
 					"-Wno-four-char-constants",
@@ -2458,7 +2458,7 @@
 				);
 				PRODUCT_NAME = Stella;
 				SECTORDER_FLAGS = "";
-				VALID_ARCHS = "i386 ppc";
+				VALID_ARCHS = arm64;
 				WARNING_CFLAGS = (
 					"-Wmost",
 					"-Wno-four-char-constants",
@@ -2482,9 +2482,9 @@
 				);
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_VERSION = 4.0;
-				MACOSX_DEPLOYMENT_TARGET = 10.4;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				SDKROOT = macosx10.4;
-				VALID_ARCHS = "i386 ppc";
+				VALID_ARCHS = arm64;
 			};
 			name = Development;
 		};
@@ -2502,9 +2502,9 @@
 				GCC_ENABLE_CPP_RTTI = NO;
 				GCC_OPTIMIZATION_LEVEL = 3;
 				GCC_VERSION = 4.0;
-				MACOSX_DEPLOYMENT_TARGET = 10.4;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				SDKROOT = macosx10.4;
-				VALID_ARCHS = "i386 ppc";
+				VALID_ARCHS = arm64;
 			};
 			name = Deployment;
 		};
@@ -2521,9 +2521,9 @@
 				);
 				GCC_OPTIMIZATION_LEVEL = 3;
 				GCC_VERSION = 4.0;
-				MACOSX_DEPLOYMENT_TARGET = 10.4;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				SDKROOT = macosx10.4;
-				VALID_ARCHS = "i386 ppc";
+				VALID_ARCHS = arm64;
 			};
 			name = Default;
 		};

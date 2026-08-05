@@ -191,6 +191,8 @@ final class GameWindowController: NSWindowController {
         if needsToggleFullScreen {
             window.toggleFullScreen(self)
         }
+        
+        updateDisplayPacing()
     }
     
     private func hideScreenshotWindow() {
@@ -452,6 +454,22 @@ final class GameWindowController: NSWindowController {
             updateContentSizeConstraints()
         }
     }
+    
+    private func updateDisplayPacing() {
+        guard let window = window, let screen = window.screen else { return }
+        
+        var isProMotion = false
+        if #available(macOS 12.0, *) {
+            isProMotion = screen.maximumFramesPerSecond >= 120
+        }
+        
+        // Always enable pacing on ProMotion displays for smooth 60fps/120Hz cadence
+        gameDocument.setPacingEnabled(isProMotion)
+        
+        if #available(macOS 11.0, *) {
+            Logger.default.debug("Display pacing updated for screen '\(screen.localizedName)': ProMotion=\(isProMotion)")
+        }
+    }
 }
 
 // MARK: - NSMenuItemValidation
@@ -536,6 +554,7 @@ extension GameWindowController: NSWindowDelegate {
         
         if screenBeforeWindowMove != window?.screen {
             constrainIntegralScaleIfNeeded()
+            updateDisplayPacing()
         }
         
         screenBeforeWindowMove = nil
@@ -746,6 +765,8 @@ extension GameWindowController: NSWindowDelegate {
             gameDocument.setAdaptiveSyncEnabled(true)
             adaptiveSyncWasEnabled = true
         }
+        
+        updateDisplayPacing()
     }
     
     func windowWillExitFullScreen(_ notification: Notification) {
@@ -762,6 +783,8 @@ extension GameWindowController: NSWindowDelegate {
             gameDocument.setAdaptiveSyncEnabled(false)
             adaptiveSyncWasEnabled = false
         }
+        
+        updateDisplayPacing()
     }
     
     func customWindowsToExitFullScreen(for window: NSWindow) -> [NSWindow]? {

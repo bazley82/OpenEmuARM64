@@ -1076,6 +1076,10 @@ final class OEGameDocument: NSDocument {
         gameCoreHelper?.setAdaptiveSyncEnabled(enabled)
     }
     
+    @objc func setPacingEnabled(_ enabled: Bool) {
+        gameCoreHelper?.setPacingEnabled(enabled)
+    }
+    
     private var shouldTerminateEmulation: Bool {
         if coreDidTerminateSuddenly {
             return true

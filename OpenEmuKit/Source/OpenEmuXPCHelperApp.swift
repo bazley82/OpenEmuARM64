@@ -98,6 +98,14 @@ import Foundation
         os_log(.debug, log: .helper, "Terminating helper")
         CFRunLoopStop(CFRunLoopGetMain())
     }
+
+    public override func setAdaptiveSyncEnabled(_ enabled: Bool) {
+        super.setAdaptiveSyncEnabled(enabled)
+    }
+
+    public override func setPacingEnabled(_ enabled: Bool) {
+        super.setPacingEnabled(enabled)
+    }
 }
 
 @objc extension OpenEmuXPCHelperApp: NSXPCListenerDelegate {

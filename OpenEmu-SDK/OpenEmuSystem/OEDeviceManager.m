@@ -36,7 +36,10 @@
 #import "OEXBox360HIDDeviceHander.h"
 #import "OETouchbarHIDDeviceHandler.h"
 #import "OEHIDEvent_Internal.h"
+#import <GameController/GameController.h>
+#import "OEGameControllerDeviceHandler.h"
 
+#import <IOKit/hid/IOHIDManager.h>
 #import <objc/runtime.h>
 
 #import <IOBluetooth/IOBluetooth.h>
@@ -202,6 +205,9 @@ static const void * kOEBluetoothDevicePairSyncStyleKey = &kOEBluetoothDevicePair
     }
 
     IOHIDManagerSetDeviceMatchingMultiple(_hidManager, (__bridge CFArrayRef)matchingTypes);
+    
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(OE_handleGCControllerDidConnect:) name:GCControllerDidConnectNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(OE_handleGCControllerDidDisconnect:) name:GCControllerDidDisconnectNotification object:nil];
 
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(OE_wiimoteDeviceDidDisconnect:) name:OEWiimoteDeviceHandlerDidDisconnectNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(OE_applicationWillTerminate:) name:NSApplicationWillTerminateNotification object:nil];
@@ -551,6 +557,54 @@ static const void * kOEBluetoothDevicePairSyncStyleKey = &kOEBluetoothDevicePair
 - (void)OE_wiimoteDeviceDidDisconnect:(NSNotification *)notification
 {
     [self OE_removeDeviceHandler:[notification object]];
+}
+
+#pragma mark - GameController management
+
+- (void)OE_handleGCControllerDidConnect:(NSNotification *)notification
+{
+    GCController *controller = notification.object;
+    NSLog(@"GCController connected: %@", controller.vendorName);
+
+    // Deduplication: Remove any OEHIDDeviceHandler that might be the same physical device
+    // We prefer GameController.framework for supported devices.
+    __block OEDeviceHandler *handlerToRemove = nil;
+    [_deviceHandlers enumerateObjectsUsingBlock:^(OEDeviceHandler *obj, BOOL *stop) {
+        if (![obj isKindOfClass:[OEGameControllerDeviceHandler class]] && [obj.product isEqualToString:controller.vendorName]) {
+            handlerToRemove = obj;
+            *stop = YES;
+        }
+    }];
+
+    if (handlerToRemove) {
+        NSLog(@"Removing redundant handler %@ for %@", handlerToRemove, handlerToRemove.product);
+        // We don't remove it immediately to avoid issues if the connection is still in progress,
+        // but here it's safer to just remove it from our managed list.
+        [self OE_removeDeviceHandler:handlerToRemove];
+    }
+
+    OEGameControllerDeviceHandler *handler = [[OEGameControllerDeviceHandler alloc] initWithController:controller];
+    if ([handler connect]) {
+        [self OE_addDeviceHandler:handler];
+    }
+}
+
+- (void)OE_handleGCControllerDidDisconnect:(NSNotification *)notification
+{
+    GCController *controller = notification.object;
+    NSLog(@"GCController disconnected: %@", controller.vendorName);
+
+    __block OEGameControllerDeviceHandler *handlerToRemove = nil;
+    [_deviceHandlers enumerateObjectsUsingBlock:^(OEDeviceHandler *obj, BOOL *stop) {
+        if ([obj isKindOfClass:[OEGameControllerDeviceHandler class]] && [(OEGameControllerDeviceHandler *)obj controller] == controller) {
+            handlerToRemove = (OEGameControllerDeviceHandler *)obj;
+            *stop = YES;
+        }
+    }];
+
+    if (handlerToRemove) {
+        [self OE_removeDeviceHandler:handlerToRemove];
+    }
 }
 
 #pragma mark - Wiimote methods

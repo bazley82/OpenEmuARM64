@@ -529,7 +529,11 @@
 #endif
 
 /* Define if unaligned word access is ok. */
+/* Define if unaligned word access is ok.
+   Only safe on x86/x86_64. ARM64 requires aligned pointer access. */
+#if defined(__i386__) || defined(__x86_64__)
 #define WORDS_UNALIGNED_OK 1
+#endif
 
 /* Target: Standard X11. */
 /* #undef X11 */

@@ -22,7 +22,7 @@
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 // SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-#import "QuartzCoreSPI.h"
-#import "../KeyValueScanner.h"
-#import "NSBundle+CacheFlushing.h"
-#import "OEThreadProxy.h"
+#import <OpenEmuKit/QuartzCoreSPI.h>
+#import <OpenEmuKit/KeyValueScanner.h>
+#import <OpenEmuKit/NSBundle+CacheFlushing.h>
+#import <OpenEmuKit/OEThreadProxy.h>

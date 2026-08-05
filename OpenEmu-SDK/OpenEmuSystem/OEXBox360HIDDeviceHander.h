@@ -6,7 +6,7 @@
 //
 //
 
-#import "OEHIDDeviceHandler.h"
+#import <OpenEmuSystem/OEHIDDeviceHandler.h>
 
 NS_ASSUME_NONNULL_BEGIN
 

@@ -167,6 +167,9 @@
 	<array>
 		<string>cdi</string>
 		<string>gdi</string>
+		<string>chd</string>
+		<string>bin</string>
+		<string>cue</string>
 	</array>
 	<key>OEGenericControlNamesKey</key>
 	<array>

@@ -3,6 +3,7 @@
 
 #include "config.h"
 #include <stdio.h> /* FILENAME_MAX */
+#include <string.h>
 #ifdef HAVE_WINDOWS_H
 #include <windows.h>
 #endif
@@ -166,10 +167,20 @@ UNALIGNED_STAT_DECL(memory_write_aligned_word_stat)
 #else
 #define UNALIGNED_STAT_DEF(stat_arr)
 #define UNALIGNED_STAT_DECL(stat_arr)
-#define UNALIGNED_GET_WORD(ptr, stat_arr)        (*(const UWORD *) (ptr))
-#define UNALIGNED_PUT_WORD(ptr, value, stat_arr) (*(UWORD *) (ptr) = (value))
-#define UNALIGNED_GET_LONG(ptr, stat_arr)        (*(const ULONG *) (ptr))
-#define UNALIGNED_PUT_LONG(ptr, value, stat_arr) (*(ULONG *) (ptr) = (value))
+/* memcpy-based: safe on ARM64, optimised away by Clang to single loads */
+static inline UWORD UTIL_unaligned_get_word(const void *p) {
+    UWORD v; memcpy(&v, p, sizeof(v)); return v; }
+static inline void UTIL_unaligned_put_word(void *p, UWORD v) {
+    memcpy(p, &v, sizeof(v)); }
+static inline ULONG UTIL_unaligned_get_long(const void *p) {
+    ULONG v; memcpy(&v, p, sizeof(v)); return v; }
+static inline void UTIL_unaligned_put_long(void *p, ULONG v) {
+    memcpy(p, &v, sizeof(v)); }
+
+#define UNALIGNED_GET_WORD(ptr, stat_arr)        UTIL_unaligned_get_word(ptr)
+#define UNALIGNED_PUT_WORD(ptr, value, stat_arr) UTIL_unaligned_put_word(ptr, value)
+#define UNALIGNED_GET_LONG(ptr, stat_arr)        UTIL_unaligned_get_long(ptr)
+#define UNALIGNED_PUT_LONG(ptr, value, stat_arr) UTIL_unaligned_put_long(ptr, value)
 #endif
 
 /* Sleeps until it's time to emulate next Atari frame. */

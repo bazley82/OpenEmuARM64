@@ -24,10 +24,10 @@
   SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#import "OEControllerDescription.h"
-#import "OEControlDescription.h"
-#import "OEDeviceDescription.h"
-#import "OEHIDEvent_Internal.h"
+#import <OpenEmuSystem/OEControllerDescription.h>
+#import <OpenEmuSystem/OEControlDescription.h>
+#import <OpenEmuSystem/OEDeviceDescription.h>
+#import <OpenEmuSystem/OEHIDEvent_Internal.h>
 
 @interface OEControllerDescription ()
 + (OEControllerDescription *)OE_controllerDescriptionForVendorID:(NSUInteger)vendorID productID:(NSUInteger)productID product:(NSString *)product;

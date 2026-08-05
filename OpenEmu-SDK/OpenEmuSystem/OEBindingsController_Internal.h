@@ -25,11 +25,11 @@
   SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#import "OEBindingsController.h"
-#import "OEKeyBindingGroupDescription.h"
-#import "OEKeyBindingDescription.h"
-#import "OESystemBindings.h"
-#import "OEPlayerBindings.h"
+#import <OpenEmuSystem/OEBindingsController.h>
+#import <OpenEmuSystem/OEKeyBindingGroupDescription.h>
+#import <OpenEmuSystem/OEKeyBindingDescription.h>
+#import <OpenEmuSystem/OESystemBindings.h>
+#import <OpenEmuSystem/OEPlayerBindings.h>
 #import <OpenEmuBase/OEPropertyList.h>
 
 NS_ASSUME_NONNULL_BEGIN

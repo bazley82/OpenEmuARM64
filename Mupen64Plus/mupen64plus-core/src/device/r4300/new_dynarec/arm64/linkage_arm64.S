@@ -18,27 +18,16 @@
  *   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.          *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
+#ifndef LEADING_UNDERSCORE
+#define LEADING_UNDERSCORE
+#endif
+
 #ifdef LEADING_UNDERSCORE
 
-#define GLOBAL_FUNCTION(name)  \
-	.globl _##name;            \
-	.type _##name, %function;  \
-	_##name
-
-#define LOCAL_FUNCTION(name)  \
-	.type _##name, %function; \
-	_##name
-
-#define GLOBAL_VARIABLE(name, size_) \
-	.global _##name;                 \
-	.type   _##name, %object;        \
-	.size   _##name, size_
-
-#define EXTERN_SYMBOL(name) _##name
+#define LOCAL_FUNCTION(name) _##name
 
 #else
 
-#define GLOBAL_FUNCTION(name)  \
     .globl name;               \
     .hidden name;              \
     .type name, %function;     \
@@ -49,13 +38,11 @@
     .type name, %function;    \
     name
 
-#define GLOBAL_VARIABLE(name, size_) \
     .global name;                    \
     .hidden name;                    \
     .type   name, %object;           \
     .size   name, size_
 
-#define EXTERN_SYMBOL(name) name
 
 #endif
 
@@ -97,144 +84,176 @@ fp_memory_map          = offsetof_struct_new_dynarec_hot_state_memory_map
 
 TEXT_SECTION
     
-GLOBAL_FUNCTION(jump_vaddr_x0):
-    b      EXTERN_SYMBOL(jump_vaddr)
+.globl _jump_vaddr_x0
+_jump_vaddr_x0:
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x1):
+.globl _jump_vaddr_x1
+_jump_vaddr_x1:
     mov    w0, w1
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x2):
+.globl _jump_vaddr_x2
+_jump_vaddr_x2:
     mov    w0, w2
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x3):
+.globl _jump_vaddr_x3
+_jump_vaddr_x3:
     mov    w0, w3
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x4):
+.globl _jump_vaddr_x4
+_jump_vaddr_x4:
     mov    w0, w4
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x5):
+.globl _jump_vaddr_x5
+_jump_vaddr_x5:
     mov    w0, w5
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x6):
+.globl _jump_vaddr_x6
+_jump_vaddr_x6:
     mov    w0, w6
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x8):
+.globl _jump_vaddr_x8
+_jump_vaddr_x8:
     mov    w0, w8
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
 
-GLOBAL_FUNCTION(jump_vaddr_x9):
+.globl _jump_vaddr_x9
+_jump_vaddr_x9:
     mov    w0, w9
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x10):
+.globl _jump_vaddr_x10
+_jump_vaddr_x10:
     mov    w0, w10
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x11):
+.globl _jump_vaddr_x11
+_jump_vaddr_x11:
     mov    w0, w11
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x12):
+.globl _jump_vaddr_x12
+_jump_vaddr_x12:
     mov    w0, w12
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x13):
+.globl _jump_vaddr_x13
+_jump_vaddr_x13:
     mov    w0, w13
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x14):
+.globl _jump_vaddr_x14
+_jump_vaddr_x14:
     mov    w0, w14
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x15):
+.globl _jump_vaddr_x15
+_jump_vaddr_x15:
     mov    w0, w15
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x16):
+.globl _jump_vaddr_x16
+_jump_vaddr_x16:
     mov    w0, w16
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x17):
+.globl _jump_vaddr_x17
+_jump_vaddr_x17:
     mov    w0, w17
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x18):
+.globl _jump_vaddr_x18
+_jump_vaddr_x18:
     brk 0  /*trampoline jumps uses x18*/
     mov    w0, w18
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x19):
+.globl _jump_vaddr_x19
+_jump_vaddr_x19:
     mov    w0, w19
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x20):
+.globl _jump_vaddr_x20
+_jump_vaddr_x20:
     brk    0 /*address in cycle count*/
     mov    w0, w20
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x21):
+.globl _jump_vaddr_x21
+_jump_vaddr_x21:
     mov    w0, w21
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x22):
+.globl _jump_vaddr_x22
+_jump_vaddr_x22:
     mov    w0, w22
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x23):
+.globl _jump_vaddr_x23
+_jump_vaddr_x23:
     mov    w0, w23
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x24):
+.globl _jump_vaddr_x24
+_jump_vaddr_x24:
     mov    w0, w24
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x25):
+.globl _jump_vaddr_x25
+_jump_vaddr_x25:
     mov    w0, w25
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x26):
+.globl _jump_vaddr_x26
+_jump_vaddr_x26:
     mov    w0, w26
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x27):
+.globl _jump_vaddr_x27
+_jump_vaddr_x27:
     mov    w0, w27
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x28):
+.globl _jump_vaddr_x28
+_jump_vaddr_x28:
     mov    w0, w28
-    b      EXTERN_SYMBOL(jump_vaddr)
+    b      _jump_vaddr
     
-GLOBAL_FUNCTION(jump_vaddr_x7):
+.globl _jump_vaddr_x7
+_jump_vaddr_x7:
     mov    w0, w7
  
-GLOBAL_FUNCTION(jump_vaddr):
+.globl _jump_vaddr
+_jump_vaddr:
     str    w20, [x29, #fp_cycle_count]
     ldr    w18, [x29, #fp_next_interrupt]
     add    w20, w18, w20 /* Count */
     str    w20, [x29, #fp_cp0_regs+36] /* Count */
-    bl     EXTERN_SYMBOL(get_addr_ht)
+    bl     _get_addr_ht
     ldr    w20, [x29, #fp_cycle_count]
     br     x0
     
-GLOBAL_FUNCTION(verify_code):
+.globl _verify_code
+_verify_code:
     /* x0 = head */
     mov    x21, x30 /* Save link register */
-    bl     EXTERN_SYMBOL(verify_dirty)
+    bl     _verify_dirty
     tst    x0, x0
     b.ne   .D1
     mov    x30, x21 /* Restore link register */
     ret
 .D1:
-    bl     EXTERN_SYMBOL(get_addr)
+    bl     _get_addr
     br     x0
     
-GLOBAL_FUNCTION(cc_interrupt):
+.globl _cc_interrupt
+_cc_interrupt:
     ldr    w0, [x29, #fp_next_interrupt]
     add    w20, w0, w20 /* Count */
     str    wzr, [x29, #fp_pending_exception]
@@ -248,7 +267,7 @@ GLOBAL_FUNCTION(cc_interrupt):
     tst    w22, w22
     b.ne   .E4
 .E1:
-    bl     EXTERN_SYMBOL(dynarec_gen_interrupt)
+    bl     _dynarec_gen_interrupt
     mov    x30, x20 /* Restore link register */
     ldr    w20, [x29, #fp_cp0_regs+36] /* Count */
     ldr    w0, [x29, #fp_next_interrupt]
@@ -262,7 +281,7 @@ GLOBAL_FUNCTION(cc_interrupt):
     ret
 .E2:
     ldr    w0, [x29, #fp_pcaddr]
-    bl     EXTERN_SYMBOL(get_addr_ht)
+    bl     _get_addr_ht
     br     x0
 .E3:
     add    x16, x29, #saved_context
@@ -282,7 +301,7 @@ GLOBAL_FUNCTION(cc_interrupt):
     tst    w22, #1
     b.eq   .E6
     add    w0, w21, w23
-    bl     EXTERN_SYMBOL(clean_blocks)
+    bl     _clean_blocks
 .E6:
     lsr    w22, w22, #1
     add    w23, w23, #1
@@ -290,15 +309,17 @@ GLOBAL_FUNCTION(cc_interrupt):
     b.ne   .E5
     b      .E1
     
-GLOBAL_FUNCTION(do_interrupt):
+.globl _do_interrupt
+_do_interrupt:
     ldr    w0, [x29, #fp_pcaddr]
-    bl     EXTERN_SYMBOL(get_addr_ht)
+    bl     _get_addr_ht
     ldr    w1, [x29, #fp_next_interrupt]
     ldr    w20, [x29, #fp_cp0_regs+36] /* Count */
-    sub    w20, w20, w1
+    sub    w20, w20, w0
     br     x0
     
-GLOBAL_FUNCTION(fp_exception):
+.globl _fp_exception
+_fp_exception:
     mov    w2, #0x10000000
     add    w2, w2, #0x2c
 .E7:
@@ -309,26 +330,29 @@ GLOBAL_FUNCTION(fp_exception):
     str    w1, [x29, #fp_cp0_regs+48] /* Status */
     str    w2, [x29, #fp_cp0_regs+52] /* Cause */
     add    w0, w3, #0x180
-    bl     EXTERN_SYMBOL(get_addr_ht)
+    bl     _get_addr_ht
     br     x0
     
-GLOBAL_FUNCTION(fp_exception_ds):
+.globl _fp_exception_ds
+_fp_exception_ds:
     mov    w2, #0x90000000 /* Set high bit if delay slot */
     add    w2, w2, #0x2c
     b      .E7
     
-GLOBAL_FUNCTION(jump_syscall):
+.globl _jump_syscall
+_jump_syscall:
     mov    w2, #0x20
     b      .E7
     
-GLOBAL_FUNCTION(jump_eret):
+.globl _jump_eret
+_jump_eret:
     ldr    w1, [x29, #fp_cp0_regs+48] /* Status */
     ldr    w0, [x29, #fp_next_interrupt]
     bic    w1, w1, #2
     add    w20, w0, w20
     str    w1, [x29, #fp_cp0_regs+48] /* Status */
     str    w20, [x29, #fp_cp0_regs+36] /* Count */
-    bl     EXTERN_SYMBOL(new_dynarec_check_interrupt)
+    bl     _new_dynarec_check_interrupt
     ldr    w1, [x29, #fp_next_interrupt]
     ldr    w0, [x29, #fp_cp0_regs+56] /* EPC */
     subs   w20, w20, w1
@@ -358,21 +382,22 @@ GLOBAL_FUNCTION(jump_eret):
 .E10:
     subs   w3, w3, #1
     adc    w1, w1, w1
-    bl     EXTERN_SYMBOL(get_addr_32)
+    bl     _get_addr_32
     br     x0
 .E11:
     str    w0, [x29, #fp_pcaddr]
-    bl     EXTERN_SYMBOL(cc_interrupt)
+    bl     _cc_interrupt
     ldr    w0, [x29, #fp_pcaddr]
     b      .E8
     
-GLOBAL_FUNCTION(new_dyna_start):
-    adrp   x16, EXTERN_SYMBOL(g_dev)
-    add    x16, x16, :lo12:EXTERN_SYMBOL(g_dev)
+.globl _new_dyna_start
+_new_dyna_start:
+    adrp   x16, _g_dev@GOTPAGE
+    ldr    x16, [x16, _g_dev@GOTPAGEOFF]
     movl   x1, (device_r4300_new_dynarec_hot_state_dynarec_local + saved_context)
     add    x16, x16, x1
-    adrp   x1, EXTERN_SYMBOL(base_addr_rx)
-    add    x1, x1, :lo12:EXTERN_SYMBOL(base_addr_rx)
+    adrp   x1, _base_addr_rx@GOTPAGE
+    ldr    x1, [x1, _base_addr_rx@GOTPAGEOFF]
     mov    w0, #0xa4000000
     stp    x19,x20,[x16,#0]
     stp    x21,x22,[x16,#16]
@@ -383,14 +408,20 @@ GLOBAL_FUNCTION(new_dyna_start):
     sub    x29, x16, #saved_context
     ldr    x19, [x1]
     add    w0, w0, #0x40
-    bl     EXTERN_SYMBOL(new_recompile_block)
+    bl     _new_recompile_block
     ldr    w0, [x29, #fp_next_interrupt]
     ldr    w20, [x29, #fp_cp0_regs+36] /* Count */
     sub    w20, w20, w0
     br     x19
     
-GLOBAL_FUNCTION(breakpoint):
+.globl _breakpoint
+_breakpoint:
     brk 0
     ret
 
 END_SECTION
+
+.data
+.align 3
+.globl _jump_vaddr_reg
+_jump_vaddr_reg: .quad 0

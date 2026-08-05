@@ -62,14 +62,15 @@ func regionalizedSystemName(plugin: Bundle, languageCode lcode: String) -> Strin
 {
     for (region, languages) in regionsToLanguages {
         if languages.contains(lcode) {
-            if let regionalNames = plugin.object(forInfoDictionaryKey: "OERegionalizedSystemNames") as! [String: String]? {
+            if let regionalNames = plugin.object(forInfoDictionaryKey: "OERegionalizedSystemNames") as? [String: String] {
                 return regionalNames[region]
             } else {
                 return nil
             }
         }
     }
-    fatalError("cannot get region corresponding to language \(lcode); update regionsToLanguages in OESystemPluginPostInstall/main.swift")
+    print("Error: cannot get region corresponding to language \(lcode); update regionsToLanguages in OESystemPluginPostInstall/main.swift")
+    return nil
 }
 
 
@@ -153,7 +154,10 @@ func computeCommonExtensions(appBundle: Bundle, systemPlugins: [Bundle]) -> Set<
     var multiSystemExts = Set<String>()
     
     for plugin in systemPlugins {
-        let allExts = plugin.object(forInfoDictionaryKey: "OEFileSuffixes") as! [String]
+        guard let allExts = plugin.object(forInfoDictionaryKey: "OEFileSuffixes") as? [String] else {
+            print("Warning: Plugin at \(plugin.bundleURL) missing OEFileSuffixes")
+            continue
+        }
         
         let sanifiedExts = allExts.filter { (ext: String) -> Bool in !extensionBlacklist.contains(ext) }
         if sanifiedExts.count == 0 {
@@ -214,7 +218,9 @@ func updateInfoPlist(appBundle: Bundle, systemPlugins: [Bundle])
     let multiSystemExts = computeCommonExtensions(appBundle: appBundle, systemPlugins: systemPlugins)
     
     for plugin in systemPlugins {
-        let allExts = plugin.object(forInfoDictionaryKey: "OEFileSuffixes") as! [String]
+        guard let allExts = plugin.object(forInfoDictionaryKey: "OEFileSuffixes") as? [String] else {
+            continue
+        }
         let sanifiedExts = allExts.filter { (ext: String) -> Bool in
             !extensionBlacklist.contains(ext) && !multiSystemExts.contains(ext)
         }
@@ -222,7 +228,10 @@ func updateInfoPlist(appBundle: Bundle, systemPlugins: [Bundle])
             continue
         }
         
-        let baseSystemName = plugin.object(forInfoDictionaryKey: "OESystemName") as! String
+        guard let baseSystemName = plugin.object(forInfoDictionaryKey: "OESystemName") as? String else {
+            print("Warning: Plugin at \(plugin.bundleURL) missing OESystemName")
+            continue
+        }
         let typeName = toGameFileName(systemName: baseSystemName, appBundle: appBundle, localization: "en")
         
         newTypes += systemDocuments(typeName: typeName, extensions: sanifiedExts)
@@ -269,9 +278,25 @@ if CommandLine.arguments.count != 2 {
     exit(1)
 }
 let appPath = CommandLine.arguments[1]
-let appBundle = Bundle(path: appPath)!
-let pluginsDir = appBundle.builtInPlugInsURL!.appendingPathComponent("Systems", isDirectory: true)
-let pluginURLs = try! FileManager.default.contentsOfDirectory(at: pluginsDir, includingPropertiesForKeys: nil, options: [.skipsPackageDescendants, .skipsHiddenFiles, .skipsSubdirectoryDescendants])
-let plugins = pluginURLs.compactMap(Bundle.init(url:))
-updateInfoPlist(appBundle: appBundle, systemPlugins: plugins)
+guard let appBundle = Bundle(path: appPath) else {
+    print("Error: Could not load app bundle at \(appPath)")
+    exit(1)
+}
+
+guard let builtInPlugInsURL = appBundle.builtInPlugInsURL else {
+    print("Error: App bundle has no built-in plugins URL")
+    exit(1)
+}
+
+let pluginsDir = builtInPlugInsURL.appendingPathComponent("Systems", isDirectory: true)
+
+do {
+    let pluginURLs = try FileManager.default.contentsOfDirectory(at: pluginsDir, includingPropertiesForKeys: nil, options: [.skipsPackageDescendants, .skipsHiddenFiles, .skipsSubdirectoryDescendants])
+    let plugins = pluginURLs.compactMap(Bundle.init(url:))
+    print("Found \(plugins.count) system plugins")
+    updateInfoPlist(appBundle: appBundle, systemPlugins: plugins)
+} catch {
+    print("Error reading plugins directory at \(pluginsDir): \(error)")
+    exit(1)
+}
 

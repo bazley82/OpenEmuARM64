@@ -4154,7 +4154,7 @@
 		AB2A9A771725F00F0062C1A1 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ARCHS = ppc;
+				ARCHS = arm64;
 				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
 				"GCC_MODEL_TUNING[sdk=macosx10.5][arch=ppc]" = G5;
 				PRODUCT_NAME = "DeSmuME (Debug, PPC)";
@@ -4166,7 +4166,7 @@
 		AB2A9A781725F00F0062C1A1 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ARCHS = ppc;
+				ARCHS = arm64;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					NDEBUG,
 					PUBLIC_RELEASE,
@@ -4323,7 +4323,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IBC_FLATTEN_NIBS = NO;
 				INFOPLIST_FILE = "Info (Debug).plist";
-				MACOSX_DEPLOYMENT_TARGET = 10.5;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "DeSmuME (Debug)";
 				SDKROOT = macosx;
@@ -4372,7 +4372,7 @@
 				GCC_WARN_SIGN_COMPARE = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_FILE = Info.plist;
-				MACOSX_DEPLOYMENT_TARGET = 10.5;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				PRODUCT_NAME = DeSmuME;
 				SDKROOT = macosx;
 				STRIP_INSTALLED_PRODUCT = NO;

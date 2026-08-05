@@ -123,8 +123,8 @@ static void MupenStateCallback(void *context, m64p_core_param paramType, int new
         _initializing = YES;
         _frameCounter = 0;
 
-        _videoWidth  = 640;
-        _videoHeight = 480;
+        _videoWidth  = 320;
+        _videoHeight = 240;
         _videoBitDepth = 32; // ignored
         
         _sampleRate = 33600;
@@ -258,14 +258,12 @@ static void MupenAudioLenChanged()
     uint8_t *ptr = (uint8_t*)(AudioInfo.RDRAM + (*AudioInfo.AI_DRAM_ADDR_REG & 0xFFFFFF));
 
     // Swap channels
-    for (uint32_t i = 0; i < LenReg; i += 4)
+    // Optimized channel swap: Swap Left and Right 16-bit channels
+    uint32_t *ptr32 = (uint32_t *)ptr;
+    for (uint32_t i = 0; i < LenReg / 4; i++)
     {
-        ptr[i] ^= ptr[i + 2];
-        ptr[i + 2] ^= ptr[i];
-        ptr[i] ^= ptr[i + 2];
-        ptr[i + 1] ^= ptr[i + 3];
-        ptr[i + 3] ^= ptr[i + 1];
-        ptr[i + 1] ^= ptr[i + 3];
+        uint32_t sample = ptr32[i];
+        ptr32[i] = (sample << 16) | (sample >> 16);
     }
 
     [[current ringBufferAtIndex:0] write:ptr maxLength:LenReg];
@@ -377,6 +375,10 @@ static void MupenSetAudioSpeed(int percent)
         m64p_handle configGfx;
         ConfigOpenSection("Video-GLideN64", &configGfx);
 
+        // Force 4x internal resolution for crispness
+        int nativeResFactor = 4;
+        ConfigSetParameter(configGfx, "UseNativeResolutionFactor", M64TYPE_INT, &nativeResFactor);
+
         // Workaround for https://github.com/gonetz/GLideN64/issues/1568
         if(strstr(ROMname, "DR.MARIO 64") != 0) {
             int enableCopyAuxToRDRAM = 1;
@@ -452,12 +454,17 @@ static void MupenSetAudioSpeed(int percent)
 
 - (OEIntSize)aspectSize
 {
-    return OEIntSizeMake(ROM_PARAMS.systemtype == SYSTEM_NTSC ? _videoWidth * (120.0 / 119.0) : _videoWidth, _videoHeight);
+    return OEIntSizeMake(ROM_PARAMS.systemtype == SYSTEM_NTSC ? 320 * (120.0 / 119.0) : 320, 240);
+}
+
+- (OEIntSize)screenSize
+{
+    return OEIntSizeMake(320, 240);
 }
 
 - (OEIntSize)bufferSize
 {
-    return OEIntSizeMake(_videoWidth, _videoHeight);
+    return OEIntSizeMake(320, 240);
 }
 
 - (BOOL)tryToResizeVideoTo:(OEIntSize)size

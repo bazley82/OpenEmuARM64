@@ -167,6 +167,7 @@ final class OEDBSystem: OEDBItem {
             system = OEDBSystem.createObject(in: context)
             system.systemIdentifier = systemIdentifier
             system.lastLocalizedName = system.name
+            system.isEnabled = true
             
             system.save()
         }

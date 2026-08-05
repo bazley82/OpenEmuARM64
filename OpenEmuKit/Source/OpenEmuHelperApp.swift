@@ -28,7 +28,7 @@ import OpenEmuBase
 import OpenEmuSystem
 import OpenEmuKitPrivate
 import OpenEmuShaders
-@_implementationOnly import os.log
+import os.log
 
 extension OSLog {
     static let display  = OSLog(subsystem: "org.openemu.OpenEmuKit", category: "display")
@@ -56,6 +56,7 @@ extension OSLog {
     var _systemController: OESystemController!
     var _systemResponder: OESystemResponder!
     var _gameAudio: GameAudioProtocol!
+
     
     // initial shader and parameters
     var _shader: URL?
@@ -77,13 +78,14 @@ extension OSLog {
     var _device: MTLDevice!
     var _commandQueue: MTLCommandQueue!
     
+    var _isAdaptiveSyncEnabled: Bool = false
     var _clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
     var _skippedFrames: UInt = 0
     var _effectsMode: OEGameCoreEffectsMode = .reflectPaused
     
-    var _unhandledEventsMonitor: Any?
-    var _hasStartedAudio = false
-    var _adaptiveSyncEnabled = false
+    var _eventMonitor: Any?
+    var _didStartAudio = false
+    var _isPacingEnabled: Bool = true
     
     var _handleEvents: Bool = false
     var _handleKeyboardEvents: Bool = false
@@ -117,9 +119,14 @@ extension OSLog {
             os_log(.info, log: .helper, "Using GameAudio2 driver")
             _gameAudio = GameAudio2(withCore: gameCore)
         } else {
+            #if !arch(arm64)
             os_log(.info, log: .helper, "Using GameAudio driver")
             _gameAudio = GameAudio(withCore: gameCore)
+            #else
+            fatalError("GameAudio is unavailable on Apple Silicon")
+            #endif
         }
+
         
         _gameAudio.volume = 1.0
         
@@ -289,7 +296,7 @@ extension OSLog {
         _systemResponder.client                 = gameCore
         _systemResponder.globalEventsHandler    = self
         
-        _unhandledEventsMonitor = OEDeviceManager.shared.addUnhandledEventMonitorHandler { [weak self] _, event in
+        _eventMonitor = OEDeviceManager.shared.addUnhandledEventMonitorHandler { [weak self] _, event in
             guard
                 let self = self,
                 self._handleEvents,
@@ -410,7 +417,16 @@ extension OSLog {
     
     public func setAdaptiveSyncEnabled(_ enabled: Bool) {
         os_log(.debug, log: .default, "Set adaptive sync enabled: %@", enabled ? "YES" : "NO")
-        _adaptiveSyncEnabled = enabled
+        _isAdaptiveSyncEnabled = enabled
+    }
+    
+    public func setPacingEnabled(_ enabled: Bool) {
+        os_log(.debug, log: .default, "Set pacing enabled: %@", enabled ? "YES" : "NO")
+        _isPacingEnabled = enabled
+    }
+    
+    @objc public func setMetalFXEnabled(_ enabled: Bool) {
+        _filterChain.isMetalFXEnabled = enabled
     }
     
     public func setShaderURL(_ url: URL, parameters: [String: NSNumber]?, completionHandler block: @escaping (Error?) -> Void) {
@@ -636,9 +652,9 @@ extension OSLog {
         
         CATransaction.commit()
         
-        if !_hasStartedAudio {
+        if !_didStartAudio {
             _gameAudio.startAudio()
-            _hasStartedAudio = true
+            _didStartAudio = true
         }
     }
     
@@ -725,14 +741,10 @@ extension OSLog {
             rpd.colorAttachments[0].loadAction = .clear
             rpd.colorAttachments[0].texture    = drawable.texture
             
-            guard
-                let finalCB = _commandQueue.makeCommandBuffer(),
-                let rce     = finalCB.makeRenderCommandEncoder(descriptor: rpd)
-            else { return }
+            guard let finalCB = _commandQueue.makeCommandBuffer() else { return }
             finalCB.label = "final"
             
-            _filterChain.renderFinalPass(withCommandEncoder: rce, flipVertically: flipVertically)
-            rce.endEncoding()
+            _filterChain.renderFinalPass(withCommandBuffer: finalCB, renderPassDescriptor: rpd, flipVertically: flipVertically)
             
             skipped = nil
             let inflight = _inflightSemaphore
@@ -740,7 +752,7 @@ extension OSLog {
                 inflight.signal()
             }
             
-            if _adaptiveSyncEnabled {
+            if _isAdaptiveSyncEnabled || _isPacingEnabled {
                 if #available(macOS 10.15.4, *) {
                     // NOTE:
                     // When a variable refresh rate display is configured with minimum and maximum
@@ -749,6 +761,9 @@ extension OSLog {
                     // produce smooth animation.
                     //
                     // This information came from the "Optimize for variable refresh rate displays" WWDC21 talk
+                    //
+                    // For ProMotion (Apple Silicon), we also use this to ensure smooth pacing
+                    // even when adaptive sync (VRR) is not explicitly enabled or active.
                     finalCB.present(drawable, afterMinimumDuration: 1.0 / gameCore.frameInterval)
                 } else {
                     finalCB.present(drawable)

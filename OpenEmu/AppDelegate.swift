@@ -375,10 +375,7 @@ class AppDelegate: NSObject {
         let context = library.mainThreadContext
         for plugin in OESystemPlugin.allPlugins {
             if plugin.controller != nil {
-                let system = OEDBSystem.system(for: plugin, in: context)
-                if !system.isEnabled {
-                    system.isEnabled = true
-                }
+                _ = OEDBSystem.system(for: plugin, in: context)
             }
         }
         

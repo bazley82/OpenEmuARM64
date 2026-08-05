@@ -1,0 +1,10 @@
+framework module OpenEmuBase {
+  umbrella header "OpenEmuBase.h"
+  export *
+
+  module * { export * }
+}
+
+module OpenEmuBase.Swift {
+  header "OpenEmuBase-Swift.h"
+}

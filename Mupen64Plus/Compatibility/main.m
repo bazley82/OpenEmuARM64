@@ -28,7 +28,7 @@
 #import "main/main.h"
 #import "main/cheat.h"
 
-struct cheat_ctx g_cheat_ctx;
+// struct cheat_ctx g_cheat_ctx; // Already defined in main.c and declared in main.h
 
 void new_vi()
 {

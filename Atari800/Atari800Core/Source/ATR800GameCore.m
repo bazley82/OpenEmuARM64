@@ -240,6 +240,27 @@ static ATR800GameCore *_currentCore;
 {
     Atari800_Frame();
 
+    if (_videoBuffer) {
+        int i, j;
+        UBYTE *source = (UBYTE *)(Screen_atari);
+        UBYTE *destination = (uint8_t*)_videoBuffer;
+        for (i = 0; i < Screen_HEIGHT; i++)
+        {
+            for (j = 0; j < Screen_WIDTH; j++)
+            {
+                UBYTE r,g,b;
+                r = Colours_GetR(*source);
+                g = Colours_GetG(*source);
+                b = Colours_GetB(*source);
+                *destination++ = b;
+                *destination++ = g;
+                *destination++ = r;
+                *destination++ = 0xff;
+                source++;
+            }
+        }
+    }
+
     unsigned int size = 44100 / (Atari800_tv_mode == Atari800_TV_NTSC ? 59.9 : 50) * 2;
 
     Sound_Callback(_soundBuffer, size);
@@ -272,27 +293,6 @@ static ATR800GameCore *_currentCore;
     if (!hint) {
         if (!_videoBuffer) _videoBuffer = (uint8_t *)malloc(Screen_WIDTH * Screen_HEIGHT * 4);
         hint = _videoBuffer;
-    }
-
-    // TODO: support paletted video in OE
-    int i, j;
-    UBYTE *source = (UBYTE *)(Screen_atari);
-    UBYTE *destination = (uint8_t*)hint;
-    for (i = 0; i < Screen_HEIGHT; i++)
-    {
-        for (j = 0; j < Screen_WIDTH; j++)
-        {
-            UBYTE r,g,b;
-            r = Colours_GetR(*source);
-            g = Colours_GetG(*source);
-            b = Colours_GetB(*source);
-            *destination++ = b;
-            *destination++ = g;
-            *destination++ = r;
-            *destination++ = 0xff;
-            source++;
-        }
-        //		source += Screen_WIDTH - ATARI_VISIBLE_WIDTH;
     }
 
     return hint;

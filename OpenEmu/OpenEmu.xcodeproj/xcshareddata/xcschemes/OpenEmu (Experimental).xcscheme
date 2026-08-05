@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion = "1420"
+   LastUpgradeVersion = "2640"
    version = "1.8">
    <BuildAction
       parallelizeBuildables = "YES"
@@ -57,7 +57,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "8D15AC270486D014006FF6A4"
-               BuildableName = "OpenEmu.app"
+               BuildableName = "OpenEmuARM64.app"
                BlueprintName = "OpenEmu"
                ReferencedContainer = "container:OpenEmu.xcodeproj">
             </BuildableReference>
@@ -87,7 +87,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8D15AC270486D014006FF6A4"
-            BuildableName = "OpenEmu.app"
+            BuildableName = "OpenEmuARM64.app"
             BlueprintName = "OpenEmu"
             ReferencedContainer = "container:OpenEmu.xcodeproj">
          </BuildableReference>
@@ -112,7 +112,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8D15AC270486D014006FF6A4"
-            BuildableName = "OpenEmu.app"
+            BuildableName = "OpenEmuARM64.app"
             BlueprintName = "OpenEmu"
             ReferencedContainer = "container:OpenEmu.xcodeproj">
          </BuildableReference>
@@ -149,7 +149,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8D15AC270486D014006FF6A4"
-            BuildableName = "OpenEmu.app"
+            BuildableName = "OpenEmuARM64.app"
             BlueprintName = "OpenEmu"
             ReferencedContainer = "container:OpenEmu.xcodeproj">
          </BuildableReference>

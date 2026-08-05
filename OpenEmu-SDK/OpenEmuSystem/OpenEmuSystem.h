@@ -52,3 +52,4 @@
 #import <OpenEmuSystem/OESystemBindings.h>
 #import <OpenEmuSystem/OESystemController.h>
 #import <OpenEmuSystem/OESystemResponder.h>
+#import <OpenEmuSystem/OEGameControllerDeviceHandler.h>

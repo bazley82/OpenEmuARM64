@@ -1,0 +1,11 @@
+framework module OpenEmuSystem {
+  umbrella header "OpenEmuSystem.h"
+  export *
+
+  module * { export * }
+}
+
+module OpenEmuSystem.Swift {
+  header "OpenEmuSystem-Swift.h"
+  requires objc
+}

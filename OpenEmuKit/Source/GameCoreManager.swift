@@ -100,6 +100,10 @@ extension GameCoreManager: OEGameCoreHelper {
     public func setCheat(_ cheatCode: String, withType type: String, enabled: Bool) {
         gameCoreHelper?.setCheat(cheatCode, withType: type, enabled: enabled)
     }
+
+    public func setPacingEnabled(_ enabled: Bool) {
+        gameCoreHelper?.setPacingEnabled(enabled)
+    }
     
     public func setDisc(_ discNumber: UInt) {
         gameCoreHelper?.setDisc(discNumber)
@@ -225,7 +229,7 @@ extension GameCoreManager: OEGameCoreHelper {
 // MARK: - Synchronous image capture APIs
 
 extension GameCoreManager {
-    public func captureOutputImage() -> NSBitmapImageRep {
+    @nonobjc public func captureOutputImage() -> NSBitmapImageRep {
         let sem = DispatchSemaphore(value: 0)
         var res: NSBitmapImageRep?
         gameCoreHelper!.captureOutputImage { image in
@@ -237,7 +241,7 @@ extension GameCoreManager {
         return res!
     }
     
-    public func captureSourceImage() -> NSBitmapImageRep {
+    @nonobjc public func captureSourceImage() -> NSBitmapImageRep {
         let sem = DispatchSemaphore(value: 0)
         var res: NSBitmapImageRep?
         gameCoreHelper!.captureSourceImage { image in

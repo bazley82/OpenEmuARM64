@@ -24,7 +24,7 @@
   SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#import "OEHIDDeviceHandler.h"
+#import <OpenEmuSystem/OEHIDDeviceHandler.h>
 
 NS_ASSUME_NONNULL_BEGIN
 

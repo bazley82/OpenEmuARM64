@@ -24,7 +24,7 @@
   SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#import "OEDiscDescriptor.h"
+#import <OpenEmuSystem/OEDiscDescriptor.h>
 
 NS_ASSUME_NONNULL_BEGIN
 

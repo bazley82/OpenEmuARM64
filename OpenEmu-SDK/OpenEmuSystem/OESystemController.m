@@ -29,7 +29,7 @@
 #import "OEBindingDescription_Internal.h"
 #import "OEBindingsController.h"
 #import "OESystemResponder.h"
-#import <OpenEmuSystem/OpenEmuSystem-Swift.h>
+#import "OpenEmuSystem-Swift.h"
 
 #define OEHIDAxisTypeString      @"OEHIDAxisType"
 #define OEHIDHatSwitchTypeString @"OEHIDEventHatSwitchType"
