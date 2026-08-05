@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version='2.0' xmlns:sparkle='http://www.andymatuschak.org/xml-namespaces/sparkle' xmlns:dc='http://purl.org/dc/elements/1.1/'>
+  <channel>
+    <title>SNES9x</title>
+    <link>https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/snes9x_appcast.xml</link>
+    <description>Most recent changes with links to updates.</description>
+    <language>en</language>
+    <item>
+      <title>SNES9x Version 1.62.3</title>
+      <sparkle:releaseNotesLink>
+        http://openemu.sourceforge.net/category/releasenotes/snes9x/SNES9x_1.62.3.html
+      </sparkle:releaseNotesLink>
+      <pubDate>Thu, 22 Jun 2023 19:34:07 -0500</pubDate>
+      <enclosure
+        url="https://github.com/bazley82/OpenEmuARM64/releases/download/v1.0.0/SNES9x.zip"
+        sparkle:version="1.62.3.1"
+        type="application/octet-stream"
+        length="1516756"
+      />
+      <sparkle:minimumSystemVersion>10.11</sparkle:minimumSystemVersion>
+    </item>
+  </channel>
+</rss>

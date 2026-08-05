@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version='2.0' xmlns:sparkle='http://www.andymatuschak.org/xml-namespaces/sparkle' xmlns:dc='http://purl.org/dc/elements/1.1/'>
+  <channel>
+    <title>Bliss</title>
+    <link>https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/bliss_appcast.xml</link>
+    <description>Most recent changes with links to updates.</description>
+    <language>en</language>
+    <item>
+      <title>Bliss Version 2.1.2</title>
+      <sparkle:releaseNotesLink>
+        http://openemu.org/category/releasenotes/Bliss/Bliss_2.1.2.html
+      </sparkle:releaseNotesLink>
+      <pubDate>Sat, 16 Jul 2016 19:32:53 -0500</pubDate>
+      <enclosure
+        url="https://github.com/bazley82/OpenEmuARM64/releases/download/v1.0.0/Bliss.zip"
+        sparkle:version="2.1.2.1"
+        type="application/octet-stream"
+        length="110310"
+      />
+      <sparkle:minimumSystemVersion>10.11</sparkle:minimumSystemVersion>
+    </item>
+  </channel>
+</rss>

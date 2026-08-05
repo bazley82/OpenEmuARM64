@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version='2.0' xmlns:sparkle='http://www.andymatuschak.org/xml-namespaces/sparkle' xmlns:dc='http://purl.org/dc/elements/1.1/'>
+  <channel>
+    <title>Yabause</title>
+    <link>https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/yabause_appcast.xml</link>
+    <description>Most recent changes with links to updates.</description>
+    <language>en</language>
+    <item>
+      <title>Yabause Version 0.9.14.1</title>
+      <sparkle:releaseNotesLink>
+        http://openemu.org/category/releasenotes/yabause/Yabause_0.9.14.1.html
+      </sparkle:releaseNotesLink>
+      <pubDate>Fri, 1 Jul 2016 19:32:53 -0500</pubDate>
+      <enclosure
+        url="https://github.com/bazley82/OpenEmuARM64/releases/download/v1.0.0/Yabause.zip"
+        sparkle:version="0.9.14.1.1"
+        type="application/octet-stream"
+        length="321356"
+      />
+      <sparkle:minimumSystemVersion>10.11</sparkle:minimumSystemVersion>
+    </item>
+  </channel>
+</rss>

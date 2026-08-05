@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version='2.0' xmlns:sparkle='http://www.andymatuschak.org/xml-namespaces/sparkle' xmlns:dc='http://purl.org/dc/elements/1.1/'>
+  <channel>
+    <title>Atari800</title>
+    <link>https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/atari800_appcast.xml</link>
+    <description>Most recent changes with links to updates.</description>
+    <language>en</language>
+    <item>
+      <title>Atari800 Version 3.1.1</title>
+      <sparkle:releaseNotesLink>
+        http://openemu.org/category/releasenotes/atari800/Atari800_3.1.1.html
+      </sparkle:releaseNotesLink>
+      <pubDate>Wed, 23 Dec 2015 19:32:53 -0500</pubDate>
+      <enclosure
+        url="https://github.com/bazley82/OpenEmuARM64/releases/download/v1.0.0/Atari800.zip"
+        sparkle:version="3.1.1.1"
+        type="application/octet-stream"
+        length="165918"
+      />
+      <sparkle:minimumSystemVersion>10.11</sparkle:minimumSystemVersion>
+    </item>
+  </channel>
+</rss>

@@ -1,5 +1,266 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <cores>
-    <!-- Placeholder core list pointing to official or custom bundles could go here -->
-    <!-- For now, empty list is better than 404 to avoid crashes/errors -->
+  <core
+    id="org.openemu.bsnes"
+    name="BSNES"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/bsnes_appcast.xml">
+
+    <description>BSNES emulator</description>
+    <systems>
+      <system id="openemu.system.snes">Super Nintendo (SNES)</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.crabemu"
+    name="CrabEmu"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/crabemu_appcast.xml">
+
+    <description>ColecoVision emulator</description>
+    <systems>
+      <system id="openemu.system.colecovision">ColecoVision</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.fceu"
+    name="FCEU"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/fceu_appcast.xml">
+
+    <description>Nintendo/Famicom emulator</description>
+    <systems>
+      <system id="openemu.system.nes">Nintendo (NES)</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.gambatte"
+    name="Gambatte"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/gambatte_appcast.xml">
+
+    <description>Game Boy Color emulator</description>
+    <systems>
+      <system id="openemu.system.gb">Game Boy</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.genesisplus"
+    name="Genesis Plus"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/genesisplus_appcast.xml">
+
+    <description>Genesis Plus GX emulator</description>
+    <systems>
+      <system id="openemu.system.sg">Sega Genesis/Mega Drive</system>
+      <system id="openemu.system.scd">Sega CD/Mega CD</system>
+      <system id="openemu.system.sg1000">SG-1000</system>
+      <system id="openemu.system.sms">Sega Master System</system>
+      <system id="openemu.system.gg">Game Gear</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.nestopia"
+    name="Nestopia"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/nestopia_appcast.xml">
+
+    <description>Nintendo/Famicom emulator</description>
+    <systems>
+      <system id="openemu.system.fds">Famicom Disk System</system>
+      <system id="openemu.system.nes">Nintendo (NES)</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.snes9x"
+    name="Snes9X"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/snes9x_appcast.xml">
+
+    <description>Super Nintendo emulator</description>
+    <systems>
+      <system id="openemu.system.snes">Super Nintendo (SNES)</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.desmume"
+    name="DeSmuME"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/desmume_appcast.xml">
+
+    <description>Nintendo DS emulator</description>
+    <systems>
+      <system id="openemu.system.nds">Nintendo DS</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.mednafen"
+    name="Mednafen"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/mednafen_appcast.xml">
+
+    <description>Mednafen emulator</description>
+    <systems>
+      <system id="openemu.system.lynx">Atari Lynx</system>
+      <system id="openemu.system.ngp">Neo Geo Pocket</system>
+      <system id="openemu.system.pce">TurboGrafx-16/PC Engine/SuperGrafx</system>
+      <system id="openemu.system.pcecd">TurboGrafx-CD/PC Engine CD</system>
+      <system id="openemu.system.pcfx">PC-FX</system>
+      <system id="openemu.system.psx">Sony PlayStation</system>
+      <system id="openemu.system.saturn">Sega Saturn</system>
+      <system id="openemu.system.vb">Virtual Boy</system>
+      <system id="openemu.system.ws">WonderSwan</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.picodrive"
+    name="Picodrive"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/picodrive_appcast.xml">
+
+    <description>Sega 32X emulator</description>
+    <systems>
+      <system id="openemu.system.32x">Sega 32X</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.mupen64plus"
+    name="Mupen64Plus"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/mupen64plus_appcast.xml">
+
+    <description>Nintendo 64 emulator</description>
+    <systems>
+      <system id="openemu.system.n64">Nintendo 64</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.atari800"
+    name="Atari800"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/atari800_appcast.xml">
+
+    <description>Atari 5200 emulator</description>
+    <systems>
+      <system id="openemu.system.5200">Atari 5200</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.ppsspp"
+    name="PPSSPP"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/ppsspp_appcast.xml">
+
+    <description>Sony PSP emulator</description>
+    <systems>
+      <system id="openemu.system.psp">Sony PSP</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.prosystem"
+    name="ProSystem"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/prosystem_appcast.xml">
+
+    <description>Atari 7800 emulator</description>
+    <systems>
+      <system id="openemu.system.7800">Atari 7800</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.stella"
+    name="Stella"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/stella_appcast.xml">
+
+    <description>Atari 2600 emulator</description>
+    <systems>
+      <system id="openemu.system.2600">Atari 2600</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.vecxgl"
+    name="VecXGL"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/vecxgl_appcast.xml">
+
+    <description>Vectrex emulator</description>
+    <systems>
+      <system id="openemu.system.vectrex">Vectrex</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.bliss"
+    name="Bliss"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/bliss_appcast.xml">
+
+    <description>Intellivision emulator</description>
+    <systems>
+      <system id="openemu.system.intellivision">Intellivision</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.o2em"
+    name="O2EM"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/o2em_appcast.xml">
+
+    <description>Odyssey2/Videopac emulator</description>
+    <systems>
+      <system id="openemu.system.odyssey2">Odyssey2/Videopac</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.mgba"
+    name="mGBA"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/mgba_appcast.xml">
+
+    <description>Game Boy Advance emulator</description>
+    <systems>
+      <system id="openemu.system.gba">Game Boy Advance</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.dolphin"
+    name="dolphin"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/dolphin_appcast.xml">
+
+    <description>GameCube emulator</description>
+    <systems>
+      <system id="openemu.system.gc">GameCube</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.VirtualC64"
+    name="VirtualC64"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/virtualc64_appcast.xml">
+    <description>Commodore 64 emulator</description>
+    <systems>
+      <system id="openemu.system.c64">Commodore 64</system>
+    </systems>
+  </core>
+
+  <core
+    id="org.openemu.VICE"
+    name="VICE"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/vice_appcast.xml">
+    <description>Commodore 64 emulator</description>
+    <systems>
+      <system id="openemu.system.c64">Commodore 64</system>
+    </systems>
+  </core>
+  
+  <core
+    id="org.openemu.Flycast"
+    name="Flycast"
+    appcastURL="https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/flycast_appcast.xml">
+    <description>Sega Dreamcast emulator</description>
+    <systems>
+      <system id="openemu.system.dc">Sega Dreamcast</system>
+    </systems>
+  </core>
 </cores>
+

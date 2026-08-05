@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version='2.0' xmlns:sparkle='http://www.andymatuschak.org/xml-namespaces/sparkle' xmlns:dc='http://purl.org/dc/elements/1.1/'>
+  <channel>
+    <title>dolphin</title>
+    <link>https://raw.githubusercontent.com/bazley82/OpenEmuARM64/master/appcasts/dolphin_appcast.xml</link>
+    <description>Most recent changes with links to updates.</description>
+    <language>en</language>
+    <item>
+      <title>dolphin Version 5.0.4</title>
+      <sparkle:releaseNotesLink>
+        http://openemu.org/category/releasenotes/dolphin/dolphin_5.0.4.html
+      </sparkle:releaseNotesLink>
+      <pubDate>Fri, 28 Aug 2020 19:36:15 -0500</pubDate>
+      <enclosure
+        url="https://github.com/bazley82/OpenEmuARM64/releases/download/v1.0.0/dolphin.zip"
+        sparkle:version="5.0.4.1"
+        type="application/octet-stream"
+        length="9381030"
+      />
+      <sparkle:minimumSystemVersion>10.14</sparkle:minimumSystemVersion>
+    </item>
+  </channel>
+</rss>
