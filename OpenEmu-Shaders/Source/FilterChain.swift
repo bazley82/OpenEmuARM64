@@ -25,7 +25,10 @@
 import Foundation
 import Metal
 import MetalKit
-@_implementationOnly import os.log
+#if canImport(MetalFX)
+import MetalFX
+#endif
+internal import os.log
 
 // swiftlint:disable type_body_length
 public final class FilterChain {
@@ -36,6 +39,9 @@ public final class FilterChain {
     private let device: MTLDevice
     private let library: MTLLibrary
     private let loader: MTKTextureLoader
+    
+    public var isMetalFXEnabled: Bool = false
+    private var fxUpscaler: Any?
     
     private var vertex = [
         Vertex(position: simd_float4(x: 0, y: 1, z: 0, w: 1), texCoord: simd_float2(x: 0, y: 1)),
@@ -531,11 +537,50 @@ public final class FilterChain {
                        flipVertically: Bool = false)
     {
         renderOffscreenPasses(sourceTexture: sourceTexture, commandBuffer: commandBuffer)
+        renderFinalPass(withCommandBuffer: commandBuffer, renderPassDescriptor: rpd, flipVertically: flipVertically)
+    }
+    
+    public func renderFinalPass(withCommandBuffer commandBuffer: MTLCommandBuffer,
+                                renderPassDescriptor rpd: MTLRenderPassDescriptor,
+                                flipVertically: Bool = false)
+    {
+        #if canImport(MetalFX)
+        if #available(macOS 13.0, *), isMetalFXEnabled,
+           let outputTexture = rpd.colorAttachments[0].texture {
+            let lastPassTexture = pass[lastPassIndex].renderTarget.view!
+            let upscaler = getMetalFXUpscaler(inputSize: CGSize(width: lastPassTexture.width, height: lastPassTexture.height),
+                                              outputSize: drawableSize,
+                                              pixelFormat: lastPassTexture.pixelFormat)
+            if let upscaler = upscaler {
+                upscaler.upscale(commandBuffer: commandBuffer, inputTexture: lastPassTexture, outputTexture: outputTexture)
+                return
+            }
+        }
+        #endif
+        
         if let rce = commandBuffer.makeRenderCommandEncoder(descriptor: rpd) {
             renderFinalPass(withCommandEncoder: rce, flipVertically: flipVertically)
             rce.endEncoding()
         }
     }
+    
+    #if canImport(MetalFX)
+    @available(macOS 13.0, *)
+    private func getMetalFXUpscaler(inputSize: CGSize, outputSize: CGSize, pixelFormat: MTLPixelFormat) -> MTLFXUpscaler? {
+        if let upscaler = fxUpscaler as? MTLFXUpscaler,
+           upscaler.inputWidth == Int(inputSize.width),
+           upscaler.inputHeight == Int(inputSize.height),
+           upscaler.outputWidth == Int(outputSize.width),
+           upscaler.outputHeight == Int(outputSize.height),
+           upscaler.colorFormat == pixelFormat {
+            return upscaler
+        }
+        
+        let upscaler = MTLFXUpscaler(device: device, inputSize: inputSize, outputSize: outputSize, pixelFormat: pixelFormat)
+        fxUpscaler = upscaler
+        return upscaler
+    }
+    #endif
     
     public func renderOffscreenPasses(sourceTexture: MTLTexture, commandBuffer: MTLCommandBuffer) {
         prepareNextFrame(sourceTexture: sourceTexture, commandBuffer: commandBuffer)
@@ -670,7 +715,7 @@ public final class FilterChain {
             os_log("pass %d, render target size %0.0f x %0.0f", log: .default, type: .debug, i, passSize.width, passSize.height)
             
             let fmt = self.pass[i].format
-            if i == lastPassIndex, passSize == viewportSize, fmt == .bgra8Unorm {
+            if i == lastPassIndex, passSize == viewportSize, fmt == .bgra8Unorm, !isMetalFXEnabled {
                 // last pass can render directly to the output render target
                 self.pass[i].renderTarget.size = .init(width: passSize.width, height: passSize.height)
             } else {

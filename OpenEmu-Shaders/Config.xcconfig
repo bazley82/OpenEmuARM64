@@ -26,3 +26,4 @@
 // https://help.apple.com/xcode/#/dev745c5c974
 
 BASE_DIR=$(PROJECT_DIR)
+BUILD_LIBRARY_FOR_DISTRIBUTION = YES

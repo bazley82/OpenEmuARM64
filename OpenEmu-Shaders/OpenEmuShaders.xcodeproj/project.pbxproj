@@ -47,6 +47,7 @@
 		05ABBEA72847283F006F1A8C /* ShaderPassSemantics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05ABBEA62847283F006F1A8C /* ShaderPassSemantics.swift */; };
 		05ABBEA928483072006F1A8C /* ShaderPassBindings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05ABBEA828483072006F1A8C /* ShaderPassBindings.swift */; };
 		05ABBEAB2849795F006F1A8C /* FilterChain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05ABBEAA2849795F006F1A8C /* FilterChain.swift */; };
+		05ABBEB2284A0000006F1A8C /* MTLFXUpscaler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05ABBEB1284A0000006F1A8C /* MTLFXUpscaler.swift */; };
 		05ABBEAF2849DF9B006F1A8C /* Matrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05ABBEAE2849DF9B006F1A8C /* Matrix.swift */; };
 		05D043542439043E00B6BDBF /* String+Version.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05D043532439043E00B6BDBF /* String+Version.swift */; };
 		05D44C5E28C1576B00660A18 /* Converters.metal in Sources */ = {isa = PBXBuildFile; fileRef = 05D44C5D28C1576B00660A18 /* Converters.metal */; };
@@ -60,6 +61,23 @@
 		A90203772A0E044990C034EA /* NSScannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A902023035423BDAFACA21E6 /* NSScannerTests.swift */; };
 		A9020AE1BBCE1F965F5F8436 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90203E4FFF77BAF2B3ECC24 /* Config.swift */; };
 		A9020C552A8D57277535094F /* MTLPixelConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9020FD6E09797E3851BD2F2 /* MTLPixelConverter.swift */; };
+		057DDB312830615F002A5877 /* GLEnumerations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA312830615F002A5877 /* GLEnumerations.swift */; };
+		057DDB322830615F002A5877 /* GLEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA322830615F002A5877 /* GLEnvironment.swift */; };
+		057DDB332830615F002A5877 /* GLProgram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA332830615F002A5877 /* GLProgram.swift */; };
+		057DDB342830615F002A5877 /* GLShader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA342830615F002A5877 /* GLShader.swift */; };
+		057DDB412830615F002A5877 /* Compiler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA412830615F002A5877 /* Compiler.swift */; };
+		057DDB422830615F002A5877 /* Decoration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA422830615F002A5877 /* Decoration.swift */; };
+		057DDB432830615F002A5877 /* Global.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA432830615F002A5877 /* Global.swift */; };
+		057DDB442830615F002A5877 /* SPVContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA442830615F002A5877 /* SPVContext.swift */; };
+		057DDB452830615F002A5877 /* SPVEnumerations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA452830615F002A5877 /* SPVEnumerations.swift */; };
+		057DDB462830615F002A5877 /* SPVMetalCompiler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA462830615F002A5877 /* SPVMetalCompiler.swift */; };
+		057DDB472830615F002A5877 /* SPVResources.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA472830615F002A5877 /* SPVResources.swift */; };
+		057DDB482830615F002A5877 /* SPVResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA482830615F002A5877 /* SPVResult.swift */; };
+		057DDB492830615F002A5877 /* SPVType+Array.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA492830615F002A5877 /* SPVType+Array.swift */; };
+		057DDB4A2830615F002A5877 /* SPVType+Image.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA4A2830615F002A5877 /* SPVType+Image.swift */; };
+		057DDB4B2830615F002A5877 /* SPVType+Struct.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA4B2830615F002A5877 /* SPVType+Struct.swift */; };
+		057DDB4C2830615F002A5877 /* SPVType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA4C2830615F002A5877 /* SPVType.swift */; };
+		057DDB4D2830615F002A5877 /* SPVVariable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057DDA4D2830615F002A5877 /* SPVVariable.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -188,6 +206,7 @@
 		05ABBEA62847283F006F1A8C /* ShaderPassSemantics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShaderPassSemantics.swift; sourceTree = "<group>"; };
 		05ABBEA828483072006F1A8C /* ShaderPassBindings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShaderPassBindings.swift; sourceTree = "<group>"; };
 		05ABBEAA2849795F006F1A8C /* FilterChain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterChain.swift; sourceTree = "<group>"; };
+		05ABBEB1284A0000006F1A8C /* MTLFXUpscaler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MTLFXUpscaler.swift; sourceTree = "<group>"; };
 		05ABBEAE2849DF9B006F1A8C /* Matrix.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Matrix.swift; sourceTree = "<group>"; };
 		05D043532439043E00B6BDBF /* String+Version.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Version.swift"; sourceTree = "<group>"; };
 		05D44C5D28C1576B00660A18 /* Converters.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Converters.metal; sourceTree = "<group>"; };
@@ -203,6 +222,23 @@
 		A90203E4FFF77BAF2B3ECC24 /* Config.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		A9020E619BC7ACEF5904D318 /* ConfigTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConfigTests.swift; sourceTree = "<group>"; };
 		A9020FD6E09797E3851BD2F2 /* MTLPixelConverter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MTLPixelConverter.swift; sourceTree = "<group>"; };
+		057DDA312830615F002A5877 /* GLEnumerations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/GLSlang/GLEnumerations.swift"; sourceTree = "<group>"; };
+		057DDA322830615F002A5877 /* GLEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/GLSlang/GLEnvironment.swift"; sourceTree = "<group>"; };
+		057DDA332830615F002A5877 /* GLProgram.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/GLSlang/GLProgram.swift"; sourceTree = "<group>"; };
+		057DDA342830615F002A5877 /* GLShader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/GLSlang/GLShader.swift"; sourceTree = "<group>"; };
+		057DDA412830615F002A5877 /* Compiler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/Compiler.swift"; sourceTree = "<group>"; };
+		057DDA422830615F002A5877 /* Decoration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/Decoration.swift"; sourceTree = "<group>"; };
+		057DDA432830615F002A5877 /* Global.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/Global.swift"; sourceTree = "<group>"; };
+		057DDA442830615F002A5877 /* SPVContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/SPVContext.swift"; sourceTree = "<group>"; };
+		057DDA452830615F002A5877 /* SPVEnumerations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/SPVEnumerations.swift"; sourceTree = "<group>"; };
+		057DDA462830615F002A5877 /* SPVMetalCompiler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/SPVMetalCompiler.swift"; sourceTree = "<group>"; };
+		057DDA472830615F002A5877 /* SPVResources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/SPVResources.swift"; sourceTree = "<group>"; };
+		057DDA482830615F002A5877 /* SPVResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/SPVResult.swift"; sourceTree = "<group>"; };
+		057DDA492830615F002A5877 /* SPVType+Array.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/SPVType+Array.swift"; sourceTree = "<group>"; };
+		057DDA4A2830615F002A5877 /* SPVType+Image.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/SPVType+Image.swift"; sourceTree = "<group>"; };
+		057DDA4B2830615F002A5877 /* SPVType+Struct.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/SPVType+Struct.swift"; sourceTree = "<group>"; };
+		057DDA4C2830615F002A5877 /* SPVType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/SPVType.swift"; sourceTree = "<group>"; };
+		057DDA4D2830615F002A5877 /* SPVVariable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "3rdparty/SPIRV/SPIRVCross/SPVVariable.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -278,6 +314,30 @@
 				050C0E9B28FFBC9100923E9C /* FileCompiledShaderContainer.swift */,
 			);
 			name = Compiler;
+			sourceTree = "<group>";
+		};
+		057987DD2456281C00CCF3C6 /* SPIRV Swift */ = {
+			isa = PBXGroup;
+			children = (
+				057DDA312830615F002A5877 /* GLEnumerations.swift */,
+				057DDA322830615F002A5877 /* GLEnvironment.swift */,
+				057DDA332830615F002A5877 /* GLProgram.swift */,
+				057DDA342830615F002A5877 /* GLShader.swift */,
+				057DDA412830615F002A5877 /* Compiler.swift */,
+				057DDA422830615F002A5877 /* Decoration.swift */,
+				057DDA432830615F002A5877 /* Global.swift */,
+				057DDA442830615F002A5877 /* SPVContext.swift */,
+				057DDA452830615F002A5877 /* SPVEnumerations.swift */,
+				057DDA462830615F002A5877 /* SPVMetalCompiler.swift */,
+				057DDA472830615F002A5877 /* SPVResources.swift */,
+				057DDA482830615F002A5877 /* SPVResult.swift */,
+				057DDA492830615F002A5877 /* SPVType+Array.swift */,
+				057DDA4A2830615F002A5877 /* SPVType+Image.swift */,
+				057DDA4B2830615F002A5877 /* SPVType+Struct.swift */,
+				057DDA4C2830615F002A5877 /* SPVType.swift */,
+				057DDA4D2830615F002A5877 /* SPVVariable.swift */,
+			);
+			name = "SPIRV Swift";
 			sourceTree = "<group>";
 		};
 		057DDA722830615E002A5877 /* Products */ = {
@@ -429,6 +489,7 @@
 			isa = PBXGroup;
 			children = (
 				05ABBEAA2849795F006F1A8C /* FilterChain.swift */,
+				05ABBEB1284A0000006F1A8C /* MTLFXUpscaler.swift */,
 				050C0E9D28FFBF4C00923E9C /* FilterChain+Shader.swift */,
 				05ABBEAE2849DF9B006F1A8C /* Matrix.swift */,
 				05ABBEA828483072006F1A8C /* ShaderPassBindings.swift */,
@@ -442,6 +503,7 @@
 			isa = PBXGroup;
 			children = (
 				057DDA712830615E002A5877 /* SPIRV.xcodeproj */,
+				057987DD2456281C00CCF3C6 /* SPIRV Swift */,
 			);
 			name = "3rd Party";
 			sourceTree = "<group>";
@@ -731,7 +793,25 @@
 				050C0E9A28FFBC6900923E9C /* ZipCompiledShaderContainer.swift in Sources */,
 				A9020AE1BBCE1F965F5F8436 /* Config.swift in Sources */,
 				05ABBE9C2842EA5A006F1A8C /* SlangCompiler.swift in Sources */,
+				057DDB312830615F002A5877 /* GLEnumerations.swift in Sources */,
+				057DDB322830615F002A5877 /* GLEnvironment.swift in Sources */,
+				057DDB332830615F002A5877 /* GLProgram.swift in Sources */,
+				057DDB342830615F002A5877 /* GLShader.swift in Sources */,
+				057DDB412830615F002A5877 /* Compiler.swift in Sources */,
+				057DDB422830615F002A5877 /* Decoration.swift in Sources */,
+				057DDB432830615F002A5877 /* Global.swift in Sources */,
+				057DDB442830615F002A5877 /* SPVContext.swift in Sources */,
+				057DDB452830615F002A5877 /* SPVEnumerations.swift in Sources */,
+				057DDB462830615F002A5877 /* SPVMetalCompiler.swift in Sources */,
+				057DDB472830615F002A5877 /* SPVResources.swift in Sources */,
+				057DDB482830615F002A5877 /* SPVResult.swift in Sources */,
+				057DDB492830615F002A5877 /* SPVType+Array.swift in Sources */,
+				057DDB4A2830615F002A5877 /* SPVType+Image.swift in Sources */,
+				057DDB4B2830615F002A5877 /* SPVType+Struct.swift in Sources */,
+				057DDB4C2830615F002A5877 /* SPVType.swift in Sources */,
+				057DDB4D2830615F002A5877 /* SPVVariable.swift in Sources */,
 				A9020C552A8D57277535094F /* MTLPixelConverter.swift in Sources */,
+				05ABBEB2284A0000006F1A8C /* MTLFXUpscaler.swift in Sources */,
 				05ABBEAB2849795F006F1A8C /* FilterChain.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

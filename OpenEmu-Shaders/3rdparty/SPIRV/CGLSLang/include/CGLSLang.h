@@ -8,8 +8,8 @@
 #ifndef CGLSLang_h
 #define CGLSLang_h
 
-#include <CGLSLang/glslang_c_interface.h>
-#include <CGLSLang/glslang_c_shader_types.h>
+#include "glslang_c_interface.h"
+#include "glslang_c_shader_types.h"
 
 
 #endif /* CGLSLang_h */

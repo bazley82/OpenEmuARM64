@@ -8,8 +8,8 @@
 #ifndef CSPIRVCross_h
 #define CSPIRVCross_h
 
-#include <CSPIRVCross/spirv_cross_c.h>
-#include <CSPIRVCross/spirv.h>
+#include "spirv_cross_c.h"
+#include "spirv.h"
 
 
 #endif /* CSPIRVCross_h */

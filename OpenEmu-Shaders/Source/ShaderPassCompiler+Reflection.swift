@@ -24,7 +24,7 @@
 
 @_implementationOnly import CSPIRVCross
 import Foundation
-@_implementationOnly import os.log
+internal import os.log
 
 extension ShaderPassCompiler {
     func makeSymbols() -> ShaderSymbols? {
@@ -215,7 +215,7 @@ extension ShaderPassCompiler {
 
         listSize = 0
         fsResources.get_resource_list_for_type(type: .sampledImage, list: &list, size: &listSize)
-        resources = UnsafeBufferPointer(start: list, count: listSize)
+        resources = UnsafeBufferPointer<__spvc_reflected_resource>(start: list, count: listSize)
         
         var bindings = 0
         for tex in resources {

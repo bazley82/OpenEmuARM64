@@ -16,7 +16,7 @@ extern "C" {
 #endif
 
 #include <stddef.h>
-#include <CSPIRVTools/libspirv.h>
+#include "spirv-tools/libspirv.h"
 
 #define SPVT_PUBLIC_API
 

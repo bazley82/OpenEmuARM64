@@ -24,7 +24,10 @@
 
 @_implementationOnly import CSPIRVCross
 import Foundation
-@_implementationOnly import os.log
+internal import os.log
+enum ShaderType {
+    case vertex, fragment
+}
 
 public class ShaderPassCompiler {
     public enum ShaderError: Error {
@@ -147,31 +150,3 @@ public class ShaderPassCompiler {
     }
 }
 
-extension SPVResult {
-    enum ErrorResult: Int, LocalizedError {
-        case invalidSpirv = -1
-        case unsupportedSpirv = -2
-        case outOfMemory = -3
-        case invalidArgument = -4
-        case unknownError = 0xffff
-        
-        init?(_ res: SPVResult) {
-            switch res {
-            case .invalidSpirv:
-                self = .invalidSpirv
-            case .unsupportedSpirv:
-                self = .unsupportedSpirv
-            case .outOfMemory:
-                self = .outOfMemory
-            case .invalidArgument:
-                self = .invalidArgument
-            case .success:
-                return nil
-            default:
-                self = .unknownError
-            }
-        }
-    }
-    
-    var errorResult: ErrorResult? { ErrorResult(self) }
-}

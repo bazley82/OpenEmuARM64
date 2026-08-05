@@ -8,7 +8,7 @@
 #ifndef CSPIRVTools_h
 #define CSPIRVTools_h
 
-#include <CSPIRVTools/spirv_tools_c.h>
-#include <CSPIRVTools/libspirv.h>
+#include "spirv_tools_c.h"
+#include "libspirv.h"
 
 #endif /* CSPIRVTools_h */
