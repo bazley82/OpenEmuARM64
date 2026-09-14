@@ -102,6 +102,8 @@ mkdir -p "$FINAL_APP_DIR/OpenEmu.app/Contents/PlugIns/Systems"
 echo "--- Copying Frameworks ---"
 cp -R "$BUILD_DIR"/OpenEmu*.framework "$FINAL_APP_DIR/OpenEmu.app/Contents/Frameworks/" 2>/dev/null || true
 cp -R "$BUILD_DIR"/Sparkle.framework "$FINAL_APP_DIR/OpenEmu.app/Contents/Frameworks/" 2>/dev/null || true
+cp -R "/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmu/UniversalDetector.framework" "$FINAL_APP_DIR/OpenEmu.app/Contents/Frameworks/" 2>/dev/null || true
+cp -R "/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmu/XADMaster.framework" "$FINAL_APP_DIR/OpenEmu.app/Contents/Frameworks/" 2>/dev/null || true
 
 # 8. Copy Cores
 echo "--- Copying Discovery Cores from DerivedData ---"
@@ -135,10 +137,19 @@ fi
 # 12. Deep Signing & Sanitization
 echo "--- Deep Ad-Hoc Signing and Sanitizing Quarantine ---"
 xattr -cr "$FINAL_APP_DIR/OpenEmu.app"
-find "$FINAL_APP_DIR/OpenEmu.app" -name "*.oecoreplugin" -o -name "*.oesystemplugin" -o -name "*.framework" | while read -r plugin; do
+for fw in "$FINAL_APP_DIR/OpenEmu.app/Contents/Frameworks"/*.framework; do
+    if [ -d "$fw" ]; then
+        codesign -f -s - "$fw" 2>/dev/null || true
+    fi
+done
+find "$FINAL_APP_DIR/OpenEmu.app/Contents/PlugIns" -name "*.oecoreplugin" -o -name "*.oesystemplugin" | while read -r plugin; do
     codesign -f -s - "$plugin" 2>/dev/null || true
 done
-codesign --force --deep --sign - "$FINAL_APP_DIR/OpenEmu.app"
+if [ -f "$FINAL_APP_DIR/OpenEmu.app/Contents/MacOS/OpenEmuHelperApp" ]; then
+    codesign -f -s - "$FINAL_APP_DIR/OpenEmu.app/Contents/MacOS/OpenEmuHelperApp" 2>/dev/null || true
+fi
+codesign -f -s - "$FINAL_APP_DIR/OpenEmu.app"
+
 
 # 13. Create Distributable ZIP Archive
 RELEASE_ZIP="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmuARM64_v1.1.0.zip"
