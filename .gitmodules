@@ -88,3 +88,9 @@
 [submodule "picodrive"]
 	path = picodrive
 	url = ../../OpenEmu/picodrive.git
+[submodule "Flycast-Core"]
+	path = Flycast-Core
+	url = https://github.com/bazley82/Flycast-Core.git
+[submodule "PPSSPP-Core"]
+	path = PPSSPP-Core
+	url = https://github.com/bazley82/PPSSPP-Core.git

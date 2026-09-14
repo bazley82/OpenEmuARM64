@@ -9,9 +9,9 @@
 This version of OpenEmu has been specifically patched to run natively on Apple Silicon (M1/M2/M3) and includes several build fixes for modern macOS/Xcode environments.
 
 ### Key Modifications:
-- **Full ARM64 Suite:** Successfully ported and verified all **25 emulation cores** (Nestopia, BSNES, Mupen64Plus, Snes9x, DeSmuME, Genesis Plus GX, etc.) for native Apple Silicon compatibility.
+- **Full ARM64 Suite:** Successfully ported and verified all **26+ emulation cores** (Flycast, PPSSPP, Nestopia, BSNES, Mupen64Plus, Snes9x, DeSmuME, Genesis Plus GX, etc.) for native Apple Silicon compatibility.
+- **Sega Dreamcast & Pure Metal 3D:** Added native Sega Dreamcast system support powered by Flycast with a custom, 100% native Apple Silicon Metal 2 renderer (`MTL3DGameRenderer`), continuous IEEE 754 float32 log-depth, and zero OpenGL/MoltenVK translation layers.
 - **Modern Build Standards:** Updated all projects to `MACOSX_DEPLOYMENT_TARGET = 11.0` and resolved hundreds of narrowing conversion and linkage errors.
-- **Cross-Platform Cloud Sync:** Implemented Google Drive synchronization for save states and save games, allowing seamless progression across devices.
 - **C64 Support:** Integrated Commodore 64 system support directly into the app bundle.
 - **Permission Fixes:** Resolved the persistent "Input Monitoring" permission loop that affects many users on modern macOS versions.
 - **Flattened Architecture:** Converted all submodules into regular directories to create a standalone, portable repository.
@@ -41,16 +41,19 @@ Currently, OpenEmu can load the following game engines as plugins:
 * Odyssey² / Videopac+ ([O2EM](https://sourceforge.net/projects/o2em/)) - **[FIXED FOR ARM64]**
 * Sega 32X ([picodrive](https://github.com/notaz/picodrive)) - **[FIXED FOR ARM64]**
 * Sega CD / Mega CD ([Genesis Plus](https://github.com/ekeeke/Genesis-Plus-GX)) - **[FIXED FOR ARM64]**
+* Sega Dreamcast ([Flycast](https://github.com/flyinghead/flycast)) - **[100% PURE METAL NATIVE]**
 * Sega Genesis / Mega Drive ([Genesis Plus](https://github.com/ekeeke/Genesis-Plus-GX)) - **[FIXED FOR ARM64]**
 * Sega Master System ([Genesis Plus](https://github.com/ekeeke/Genesis-Plus-GX)) - **[FIXED FOR ARM64]**
 * Sega Saturn ([Mednafen](https://mednafen.github.io)) - **[FIXED FOR ARM64]**
 * Sony PlayStation ([Mednafen](https://mednafen.github.io)) - **[FIXED FOR ARM64]**
+* Sony PSP ([PPSSPP](https://github.com/hrydgard/ppsspp)) - **[FIXED FOR ARM64]**
 * Super Nintendo (SNES) ([BSNES](https://github.com/bsnes-emu/bsnes), [Snes9x](https://github.com/snes9xgit/snes9x)) - **[FIXED FOR ARM64]**
 * Vectrex ([VecXGL](https://github.com/james7780/VecXGL)) - **[FIXED FOR ARM64]**
 * 3DO ([4DO](https://github.com/fourdo/fourdo)) - **[FIXED FOR ARM64]**
 * Pokémon Mini ([PokeMini](https://github.com/pokerazor/pokemini)) - **[FIXED FOR ARM64]**
 * WonderSwan ([Mednafen](https://mednafen.github.io)) - **[FIXED FOR ARM64]**
 * **Commodore 64 (VICE)** - **[FIXED FOR ARM64]**
+
 
 Check out my native Apple Silicon port of PCSX2 here: [PCSX2ARM64](https://github.com/bazley82/PCSX2ARM64)
 

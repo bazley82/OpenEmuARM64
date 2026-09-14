@@ -74,15 +74,14 @@ final class MTL3DGameRenderer: GameRenderer {
     var canChangeBufferSize: Bool { true }
     
     func willExecuteFrame() {
-        if isFPSLimiting.load(ordering: .sequentiallyConsistent) != 0 {
+        if gameCore.hasAlternateRenderingThread && isFPSLimiting.load(ordering: .sequentiallyConsistent) != 0 {
             renderingThreadCanProceed.signal()
         }
     }
     
     func didExecuteFrame() {
-        // Wait for the rendering thread to complete this frame.
-        // Most cores with rendering threads don't seem to handle timing themselves - they're probably relying on Vsync.
-        if isFPSLimiting.load(ordering: .sequentiallyConsistent) != 0 {
+        // Wait for the rendering thread to complete this frame only if the core uses an alternate rendering thread
+        if gameCore.hasAlternateRenderingThread && isFPSLimiting.load(ordering: .sequentiallyConsistent) != 0 {
             executeThreadCanProceed.wait()
         }
     }
@@ -110,17 +109,9 @@ final class MTL3DGameRenderer: GameRenderer {
     }
     
     func didRenderFrameOnAlternateThread() {
-        // Update the IOSurface.
-        //glFlushRenderAPPLE()
-        
         // Do FPS limiting, but only once setup is over.
         if isFPSLimiting.load(ordering: .sequentiallyConsistent) != 0 {
-            // Technically the above should be a glFinish(), but I'm hoping the GPU work
-            // is fast enough that it's not needed.
             executeThreadCanProceed.signal()
-            
-            // Wait to be allowed to start next frame.
-            renderingThreadCanProceed.wait()
         }
     }
 }

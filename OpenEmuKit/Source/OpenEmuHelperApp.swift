@@ -585,11 +585,11 @@ extension OSLog {
     }
     
     public func willRenderFrameOnAlternateThread() {
-        _openGLGameRenderer?.willRenderFrameOnAlternateThread()
+        _gameRenderer.willRenderFrameOnAlternateThread()
     }
     
     public func didRenderFrameOnAlternateThread() {
-        _openGLGameRenderer?.didRenderFrameOnAlternateThread()
+        _gameRenderer.didRenderFrameOnAlternateThread()
     }
     
     public var presentationFramebuffer: Any? {

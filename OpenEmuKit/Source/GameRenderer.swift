@@ -46,12 +46,13 @@ protocol GameRenderer {
     
     func suspendFPSLimiting()
     func resumeFPSLimiting()
+    
+    func willRenderFrameOnAlternateThread()
+    func didRenderFrameOnAlternateThread()
 }
 
 protocol OpenGLGameRenderer: GameRenderer {
     var presentationFramebuffer: Any? { get }
 
     func presentDoubleBufferedFBO()
-    func willRenderFrameOnAlternateThread()
-    func didRenderFrameOnAlternateThread()
 }

@@ -114,6 +114,9 @@ final class MTLGameRenderer: GameRenderer {
     
     func suspendFPSLimiting() { }
     func resumeFPSLimiting() { }
+    
+    func willRenderFrameOnAlternateThread() { }
+    func didRenderFrameOnAlternateThread() { }
 }
 
 extension OEMTLPixelFormat {

@@ -2,7 +2,7 @@
 <Workspace
    version = "1.0">
    <FileRef
-      location = "group:OpenEmu.xcodeproj">
+      location = "group:OpenEmu/OpenEmu.xcodeproj">
    </FileRef>
    <FileRef
       location = "group:OpenEmu-Shaders/OpenEmu-Shaders.xcodeproj">

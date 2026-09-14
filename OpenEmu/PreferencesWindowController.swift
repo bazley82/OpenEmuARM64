@@ -164,8 +164,7 @@ final class PreferencesTabViewController: NSTabViewController {
             PrefGameplayController(),
             PrefControlsController(),
             PrefCoresController(),
-            PrefBiosController(),
-            PrefCloudSyncController()
+            PrefBiosController()
         ]
         
         // Check if the debug pane should be included.

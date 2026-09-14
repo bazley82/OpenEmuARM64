@@ -2,12 +2,12 @@
 set -e
 
 # Configuration
-WORKSPACE="/Users/barriesanders/.gemini/antigravity/scratch/OpenEmuARM64/OpenEmu.xcworkspace"
-MAIN_PROJECT="/Users/barriesanders/.gemini/antigravity/scratch/OpenEmuARM64/OpenEmu/OpenEmu.xcodeproj"
-CORE_PROJECT="/Users/barriesanders/.gemini/antigravity/scratch/OpenEmuARM64/Mupen64Plus/Mupen64Plus.xcodeproj"
+WORKSPACE="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmu-metal.xcworkspace"
+MAIN_PROJECT="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmu/OpenEmu.xcodeproj"
+CORE_PROJECT="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/Mupen64Plus/Mupen64Plus.xcodeproj"
 BUILD_DIR="/Users/barriesanders/OpenEmuFinalBuild"
 FINAL_APP_DIR="/Users/barriesanders/OpenEmuComplete"
-ZIP_ARCHIVE="/Users/barriesanders/.gemini/antigravity/scratch/OpenEmuARM64/OpenEmuARM64_v1.0.0.zip"
+ZIP_ARCHIVE="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmuARM64_v1.0.0.zip"
 ARCH="arm64"
 CONFIG="Debug"
 
@@ -62,8 +62,19 @@ xcodebuild -project "$CORE_PROJECT" \
 # 4. Extract VICE Core from ZIP (since source is missing)
 echo "--- Extracting VICE Core from Archive ---"
 unzip -o "$ZIP_ARCHIVE" "OpenEmuARM64.app/Contents/PlugIns/Cores/VICE.oecoreplugin/*" -d "$BUILD_DIR/extracted_cores"
+rm -rf "$BUILD_DIR/VICE.oecoreplugin"
 mv "$BUILD_DIR/extracted_cores/OpenEmuARM64.app/Contents/PlugIns/Cores/VICE.oecoreplugin" "$BUILD_DIR/"
 rm -rf "$BUILD_DIR/extracted_cores"
+
+# 4.1 Build Flycast Core with Pure Metal Renderer
+echo "--- Building Flycast Core (Dreamcast Metal) ---"
+FLYCAST_DIR="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/Flycast-Core"
+if [ -f "$FLYCAST_DIR/auto_fix_and_run.sh" ]; then
+    bash "$FLYCAST_DIR/auto_fix_and_run.sh"
+    if [ -d "$FLYCAST_DIR/build/Build/Products/Release/Flycast.oecoreplugin" ]; then
+        cp -Rf "$FLYCAST_DIR/build/Build/Products/Release/Flycast.oecoreplugin" "$BUILD_DIR/"
+    fi
+fi
 
 echo "--- Assembling Final Bundle ---"
 
@@ -99,8 +110,11 @@ if [ -d "$DISCOVERY_CORES_DIR" ]; then
     cp -R "$DISCOVERY_CORES_DIR"/*.oecoreplugin "$FINAL_APP_DIR/OpenEmu.app/Contents/PlugIns/Cores/" 2>/dev/null || true
 fi
 
-echo "--- Moving Custom Cores (N64, C64) to PlugIns/Cores (Overwriting) ---"
+echo "--- Moving Custom Cores (Flycast, N64, C64) to PlugIns/Cores (Overwriting) ---"
 cp -Rf "$BUILD_DIR"/*.oecoreplugin "$FINAL_APP_DIR/OpenEmu.app/Contents/PlugIns/Cores/" 2>/dev/null || true
+if [ -d "$FLYCAST_DIR/build/Build/Products/Release/Flycast.oecoreplugin" ]; then
+    cp -Rf "$FLYCAST_DIR/build/Build/Products/Release/Flycast.oecoreplugin" "$FINAL_APP_DIR/OpenEmu.app/Contents/PlugIns/Cores/"
+fi
 
 # 9. Copy Systems
 echo "--- Copying Systems ---"
@@ -118,5 +132,21 @@ if [ -f "$FINAL_APP_DIR/OpenEmu.app/Contents/MacOS/OpenEmuHelperApp" ]; then
     chmod +x "$FINAL_APP_DIR/OpenEmu.app/Contents/MacOS/OpenEmuHelperApp"
 fi
 
+# 12. Deep Signing & Sanitization
+echo "--- Deep Ad-Hoc Signing and Sanitizing Quarantine ---"
+xattr -cr "$FINAL_APP_DIR/OpenEmu.app"
+find "$FINAL_APP_DIR/OpenEmu.app" -name "*.oecoreplugin" -o -name "*.oesystemplugin" -o -name "*.framework" | while read -r plugin; do
+    codesign -f -s - "$plugin" 2>/dev/null || true
+done
+codesign --force --deep --sign - "$FINAL_APP_DIR/OpenEmu.app"
+
+# 13. Create Distributable ZIP Archive
+RELEASE_ZIP="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmuARM64_v1.1.0.zip"
+echo "--- Creating Distributable Release ZIP ---"
+rm -f "$RELEASE_ZIP"
+(cd "$FINAL_APP_DIR" && zip -qry "$RELEASE_ZIP" "OpenEmu.app")
+echo "Release archive created: $RELEASE_ZIP"
+
 echo "=== Assembly Complete! ==="
 echo "Final App location: $FINAL_APP_DIR/OpenEmu.app"
+
