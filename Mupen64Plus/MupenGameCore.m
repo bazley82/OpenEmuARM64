@@ -31,7 +31,7 @@
 #import <OpenEmuBase/OERingBuffer.h>
 #import <OpenEmuBase/OETimingUtils.h>
 #import "OEN64SystemResponderClient.h"
-#import <OpenGL/gl.h>
+#import <Metal/Metal.h>
 
 #import "api/config.h"
 #import "api/m64p_common.h"
@@ -68,6 +68,11 @@ NSString *MupenControlNames[] = {
     NSUInteger _frameCounter;
     double _sampleRate;
     BOOL _initializing;
+    volatile BOOL _isRunning;
+    dispatch_semaphore_t _mupenThreadCanProceed;
+
+    id<MTLDevice> _metalDevice;
+    id<MTLTexture> _metalTexture;
 
     m64p_emu_state _emulatorState;
 
@@ -81,7 +86,6 @@ NSString *MupenControlNames[] = {
 
 __weak MupenGameCore *_current = 0;
 
-static void (*ptr_OE_ForceUpdateWindowSize)(int width, int height);
 
 static void MupenDebugCallback(void *context, int level, const char *message)
 {
@@ -121,14 +125,16 @@ static void MupenStateCallback(void *context, m64p_core_param paramType, int new
 {
     if (self = [super init]) {
         _initializing = YES;
+        _isRunning = NO;
         _frameCounter = 0;
 
-        _videoWidth  = 320;
-        _videoHeight = 240;
+        _videoWidth  = 640;
+        _videoHeight = 480;
         _videoBitDepth = 32; // ignored
         
         _sampleRate = 33600;
 
+        _mupenThreadCanProceed = dispatch_semaphore_create(0);
         _callbackQueue = dispatch_queue_create("org.openemu.MupenGameCore.CallbackHandlerQueue", DISPATCH_QUEUE_SERIAL);
         _callbackHandlers = [NSMutableDictionary dictionary];
     }
@@ -308,17 +314,9 @@ static void MupenSetAudioSpeed(int percent)
     ConfigSetParameter(config, "SharedDataPath", M64TYPE_STRING, dataURL.fileSystemRepresentation);
     ConfigSaveSection("Core");
 
-    // Disable dynarec (for debugging)
+    // Enable native ARM64 / x86_64 Dynarec
     m64p_handle section;
-//#ifdef DEBUG
-//    int ival = EMUMODE_PURE_INTERPRETER;
-//#else
-#ifdef __aarch64__
-	int ival = EMUMODE_PURE_INTERPRETER;
-#else
     int ival = EMUMODE_DYNAREC;
-#endif
-//#endif
 
     ConfigOpenSection("Core", &section);
     ConfigSetParameter(section, "R4300Emulator", M64TYPE_INT, &ival);
@@ -350,8 +348,6 @@ static void MupenSetAudioSpeed(int percent)
     LoadPlugin(M64PLUGIN_GFX, @"mupen64plus-video-GLideN64.so");
     //LoadPlugin(M64PLUGIN_GFX, @"mupen64plus-video-angrylion-rdp-plus.so");
 
-    ptr_OE_ForceUpdateWindowSize = dlsym(RTLD_DEFAULT, "_OE_ForceUpdateWindowSize");
-
     // Load Audio
     audio.aiDacrateChanged = MupenAudioSampleRateChanged;
     audio.aiLenChanged = MupenAudioLenChanged;
@@ -371,13 +367,25 @@ static void MupenSetAudioSpeed(int percent)
     const char *gfxPluginName;
     gfx.getVersion(NULL, NULL, NULL, &gfxPluginName, NULL);
 
+    m64p_handle configVideoGeneral;
+    if (ConfigOpenSection("Video-General", &configVideoGeneral) == M64ERR_SUCCESS) {
+        int w = _videoWidth;
+        int h = _videoHeight;
+        ConfigSetParameter(configVideoGeneral, "ScreenWidth", M64TYPE_INT, &w);
+        ConfigSetParameter(configVideoGeneral, "ScreenHeight", M64TYPE_INT, &h);
+    }
+
     if(strstr(gfxPluginName, "GLideN64") != 0) {
         m64p_handle configGfx;
         ConfigOpenSection("Video-GLideN64", &configGfx);
 
-        // Force 4x internal resolution for crispness
-        int nativeResFactor = 4;
+        // Force 2x internal resolution (640x480) for crispness matching our Metal target texture
+        int nativeResFactor = 2;
         ConfigSetParameter(configGfx, "UseNativeResolutionFactor", M64TYPE_INT, &nativeResFactor);
+
+        // Enable hardware blending so Metal GPU pipeline handles blending natively
+        int enableLegacyBlending = 1;
+        ConfigSetParameter(configGfx, "EnableLegacyBlending", M64TYPE_BOOL, &enableLegacyBlending);
 
         // Workaround for https://github.com/gonetz/GLideN64/issues/1568
         if(strstr(ROMname, "DR.MARIO 64") != 0) {
@@ -399,6 +407,7 @@ static void MupenSetAudioSpeed(int percent)
 
 - (void)startEmulation
 {
+    _isRunning = YES;
     [NSThread detachNewThreadSelector:@selector(runMupenEmuThread) toTarget:self withObject:nil];
     [super startEmulation];
 }
@@ -411,12 +420,18 @@ static void MupenSetAudioSpeed(int percent)
         [self.renderDelegate willRenderFrameOnAlternateThread];
 
         CoreDoCommand(M64CMD_EXECUTE, 0, NULL);
+
+        _isRunning = NO;
+        [self.renderDelegate didRenderFrameOnAlternateThread];
     }
 }
 
 - (void)videoInterrupt
 {
     [self.renderDelegate didRenderFrameOnAlternateThread];
+    if (_isRunning) {
+        dispatch_semaphore_wait(_mupenThreadCanProceed, DISPATCH_TIME_FOREVER);
+    }
 }
 
 - (void)swapBuffers
@@ -425,15 +440,19 @@ static void MupenSetAudioSpeed(int percent)
 
 - (void)executeFrame
 {
-    // Do nothing
     if(_frameCounter >= 10)
         _initializing = NO;
 
-    _frameCounter ++;
+    _frameCounter++;
+    if (_isRunning) {
+        dispatch_semaphore_signal(_mupenThreadCanProceed);
+    }
 }
 
 - (void)stopEmulation
 {
+    _isRunning = NO;
+    dispatch_semaphore_signal(_mupenThreadCanProceed);
     CoreDoCommand(M64CMD_STOP, 0, NULL);
     [super stopEmulation];
 }
@@ -459,25 +478,64 @@ static void MupenSetAudioSpeed(int percent)
 
 - (OEIntSize)screenSize
 {
-    return OEIntSizeMake(320, 240);
+    return OEIntSizeMake(_videoWidth, _videoHeight);
+}
+
+- (OEIntRect)screenRect
+{
+    return OEIntRectMake(0, 0, _videoWidth, _videoHeight);
 }
 
 - (OEIntSize)bufferSize
 {
-    return OEIntSizeMake(320, 240);
+    return OEIntSizeMake(_videoWidth, _videoHeight);
 }
 
 - (BOOL)tryToResizeVideoTo:(OEIntSize)size
 {
-    VidExt_SetVideoMode(size.width, size.height, 32, M64VIDEO_WINDOWED, 0);
-    if (ptr_OE_ForceUpdateWindowSize) ptr_OE_ForceUpdateWindowSize(size.width, size.height);
-    return YES;
+    return NO;
 }
 
 - (OEGameCoreRendering)gameCoreRendering
 {
-    //return OEGameCoreRenderingOpenGL2Video;
-    return OEGameCoreRenderingOpenGL3Video; // Set for GLideN64
+    return OEGameCoreRenderingMetal2;
+}
+
+- (void)createMetalTextureWithDevice:(id<MTLDevice>)device
+{
+    _metalDevice = device;
+    MTLTextureDescriptor *desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
+                                                                                    width:_videoWidth
+                                                                                   height:_videoHeight
+                                                                                mipmapped:NO];
+    desc.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+    _metalTexture = [device newTextureWithDescriptor:desc];
+}
+
+- (void)resizeMetalTextureWidth:(int)width height:(int)height
+{
+    if (width <= 0 || height <= 0 || !_metalDevice)
+        return;
+    if (_metalTexture && (int)_metalTexture.width == width && (int)_metalTexture.height == height)
+        return;
+    _videoWidth = width;
+    _videoHeight = height;
+    MTLTextureDescriptor *desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
+                                                                                    width:width
+                                                                                   height:height
+                                                                                mipmapped:NO];
+    desc.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+    _metalTexture = [_metalDevice newTextureWithDescriptor:desc];
+}
+
+- (id<MTLTexture>)metalTexture
+{
+    return _metalTexture;
+}
+
+- (id<MTLDevice>)metalDevice
+{
+    return _metalDevice;
 }
 
 - (BOOL)hasAlternateRenderingThread
@@ -485,30 +543,26 @@ static void MupenSetAudioSpeed(int percent)
     return YES;
 }
 
-//- (BOOL)needsDoubleBufferedFBO
-//{
-//    return YES;
-//}
-
 - (const void *)videoBuffer
 {
     return NULL;
 }
 
-- (GLenum)pixelFormat
+- (uint32_t)pixelFormat
 {
-    return GL_BGRA;
+    return OEPixelFormat_BGRA;
 }
 
-- (GLenum)pixelType
+- (uint32_t)pixelType
 {
-    return GL_UNSIGNED_INT_8_8_8_8_REV;
+    return OEPixelType_UNSIGNED_INT_8_8_8_8_REV;
 }
 
-- (GLenum)internalPixelFormat
+- (NSInteger)bytesPerRow
 {
-    return GL_RGB8;
+    return _videoWidth * 4;
 }
+
 
 #pragma mark - Audio
 

@@ -909,11 +909,8 @@ void FrameBufferList::attachDepthBuffer()
 
 		bool goodDepthBufferTexture = false;
 		if (Context::DepthFramebufferTextures) {
-			if (Context::WeakBlitFramebuffer)
-				goodDepthBufferTexture = pDepthBuffer->m_pDepthBufferTexture->width == pCurrent->m_pTexture->width;
-			else
-				goodDepthBufferTexture = pDepthBuffer->m_pDepthBufferTexture->width >= pCurrent->m_pTexture->width ||
-											std::abs(static_cast<s32>(pCurrent->m_width) - static_cast<s32>(pDepthBuffer->m_width)) < 2;
+			goodDepthBufferTexture = pDepthBuffer->m_pDepthBufferTexture->width == pCurrent->m_pTexture->width &&
+									 pDepthBuffer->m_pDepthBufferTexture->height == pCurrent->m_pTexture->height;
 		} else {
 			goodDepthBufferTexture = pDepthBuffer->m_depthRenderbufferWidth == pCurrent->m_pTexture->width;
 		}
@@ -1135,8 +1132,8 @@ bool FrameBufferList::RdpUpdate::update(RdpUpdateResult & _result)
 	_result.vi_y_start = static_cast<u32>(y_start);
 	_result.vi_x_add = static_cast<u32>(x_add);
 	_result.vi_y_add = static_cast<u32>(y_add);
-	_result.vi_minhpass = h_start_clamped ? 0 : 8;
-	_result.vi_maxhpass = hres_clamped ? 0 : 7;
+	_result.vi_minhpass = 0;
+	_result.vi_maxhpass = 0;
 	_result.vi_width = _SHIFTR(*REG.VI_WIDTH, 0, 12);
 	_result.vi_lowerfield = lowerfield;
 	_result.vi_origin = _SHIFTR(*REG.VI_ORIGIN, 0, 24);
@@ -1353,6 +1350,14 @@ void FrameBufferList::OverscanBuffer::draw(u32 _fullHeight, bool _PAL)
 
 void FrameBufferList::renderBuffer()
 {
+	static FILE * s_bootLog = fopen("/tmp/gliden64_boot.log", "a");
+	static int s_rbCallCount = 0;
+	if (s_bootLog && s_rbCallCount++ < 100) {
+		fprintf(s_bootLog, "ENTER_RENDER_BUFFER #%d: vi_orig=0x%x vi_status=0x%x vi_w=%u vi_h=%u\n",
+			s_rbCallCount, *REG.VI_ORIGIN, *REG.VI_STATUS, VI.width, VI.height);
+		fflush(s_bootLog);
+	}
+
 	if (g_debugger.isDebugMode()) {
 		g_debugger.draw();
 		return;
@@ -1365,6 +1370,10 @@ void FrameBufferList::renderBuffer()
 
 	RdpUpdateResult rdpRes;
 	if (!m_rdpUpdate.update(rdpRes)) {
+		if (s_bootLog && s_rbCallCount <= 100) {
+			fprintf(s_bootLog, "  -> rdpUpdate.update() returned FALSE!\n");
+			fflush(s_bootLog);
+		}
 		gfxContext.bindFramebuffer(bufferTarget::DRAW_FRAMEBUFFER, ObjectHandle::defaultFramebuffer);
 		gfxContext.clearColorBuffer(0.0f, 0.0f, 0.0f, 0.0f);
 		dwnd().swapBuffers();
@@ -1374,8 +1383,13 @@ void FrameBufferList::renderBuffer()
 	}
 
 	FrameBuffer *pBuffer = findBuffer(rdpRes.vi_origin);
-	if (pBuffer == nullptr)
+	if (pBuffer == nullptr) {
+		if (s_bootLog && s_rbCallCount <= 100) {
+			fprintf(s_bootLog, "  -> findBuffer(0x%x) returned NULL!\n", rdpRes.vi_origin);
+			fflush(s_bootLog);
+		}
 		return;
+	}
 	pBuffer->m_isMainBuffer = true;
 	m_overscan.setInputBuffer(pBuffer);
 
@@ -1467,10 +1481,16 @@ void FrameBufferList::renderBuffer()
 
 	const s32 hOffset = m_overscan.getHOffset();
 	const s32 vOffset = m_overscan.getVOffset();
-	s32 dstCoord[4] = { dstX0 + hOffset,
-						vOffset + static_cast<s32>(dstY0*dstScaleY),
-						hOffset + dstX1,
-						vOffset + static_cast<s32>(dstY1*dstScaleY) };
+	const s32 drawingHeight = static_cast<s32>(m_overscan.getBufferHeight());
+	const s32 drawingWidth = static_cast<s32>(m_overscan.getDrawingWidth());
+	const s32 totalActiveHeight = static_cast<s32>((dstY1 - dstY0 + dstPartHeight) * dstScaleY);
+	const s32 totalActiveWidth = static_cast<s32>(dstX1 - dstX0);
+	const s32 vCenterOffset = (totalActiveHeight > 0 && totalActiveHeight < drawingHeight) ? (drawingHeight - totalActiveHeight) / 2 : 0;
+	const s32 hCenterOffset = (totalActiveWidth > 0 && totalActiveWidth < drawingWidth) ? (drawingWidth - totalActiveWidth) / 2 - dstX0 : 0;
+	s32 dstCoord[4] = { dstX0 + hOffset + hCenterOffset,
+						vOffset + vCenterOffset + static_cast<s32>(dstY0*dstScaleY),
+						hOffset + hCenterOffset + dstX1,
+						vOffset + vCenterOffset + static_cast<s32>(dstY1*dstScaleY) };
 
 	ObjectHandle readBuffer;
 
@@ -1520,6 +1540,17 @@ void FrameBufferList::renderBuffer()
 	blitParams.readBuffer = readBuffer;
 	blitParams.invertY = config.frameBufferEmulation.enableOverscan == 0;
 
+	static int s_rbCount = 0;
+	if (s_bootLog && s_rbCount++ < 100) {
+		fprintf(s_bootLog, "RENDER_BUFFER #%d: srcCoord=[%d,%d %d,%d] texSize=(%ux%u) dstCoord=[%d,%d %d,%d] dstBuf=(%ux%u) vCenterOff=%d vi_w=%u vi_orig=0x%x pBufW=%u\n",
+			s_rbCount, srcCoord[0], srcCoord[1], srcCoord[2], srcCoord[3],
+			pBufferTexture->width, pBufferTexture->height,
+			dstCoord[0], dstCoord[1], dstCoord[2], dstCoord[3],
+			m_overscan.getBufferWidth(), m_overscan.getBufferHeight(),
+			vCenterOffset, rdpRes.vi_width, rdpRes.vi_origin, pBuffer->m_width);
+		fflush(s_bootLog);
+	}
+
 	drawer.copyTexturedRect(blitParams);
 
 	if (pNextBuffer != nullptr) {
@@ -1543,8 +1574,8 @@ void FrameBufferList::renderBuffer()
 		blitParams.srcY1 = min(static_cast<s32>(srcY1*srcScaleY), static_cast<s32>(pFilteredBuffer->m_pTexture->height));
 		blitParams.srcWidth = pBufferTexture->width;
 		blitParams.srcHeight = pBufferTexture->height;
-		blitParams.dstY0 = vOffset + static_cast<s32>(dstY0*dstScaleY);
-		blitParams.dstY1 = vOffset + static_cast<s32>(dstY1*dstScaleY);
+		blitParams.dstY0 = vOffset + vCenterOffset + static_cast<s32>(dstY0*dstScaleY);
+		blitParams.dstY1 = vOffset + vCenterOffset + static_cast<s32>(dstY1*dstScaleY);
 		blitParams.dstWidth = m_overscan.getBufferWidth();
 		blitParams.dstHeight = m_overscan.getBufferHeight();
 		blitParams.tex[0] = pBufferTexture;
@@ -1693,7 +1724,8 @@ u32 cutHeight(u32 _address, u32 _height, u32 _stride)
 void calcCoordsScales(const FrameBuffer * _pBuffer, f32 & _scaleX, f32 & _scaleY)
 {
 	const u32 bufferWidth = _pBuffer != nullptr ? _pBuffer->m_width : VI.width;
-	const u32 bufferHeight = VI_GetMaxBufferHeight(static_cast<u16>(bufferWidth));
+	const u32 bufferHeight = (_pBuffer != nullptr && _pBuffer->m_height > 1) ? _pBuffer->m_height :
+		(VI.height > 1 ? VI.height : VI_GetMaxBufferHeight(static_cast<u16>(bufferWidth)));
 	_scaleX = 1.0f / f32(bufferWidth);
 	_scaleY = 1.0f / f32(bufferHeight);
 }

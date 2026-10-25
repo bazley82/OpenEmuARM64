@@ -27,7 +27,7 @@
 #import "PokeMiniGameCore.h"
 
 #import <OpenEmuBase/OERingBuffer.h>
-#import <OpenGL/gl.h>
+#import <OpenEmuBase/OEGameCore.h>
 #import "PokeMini.h"
 #import "Hardware.h"
 #import "Joystick.h"
@@ -252,12 +252,12 @@ int saveEEPROM(const char *filename)
 
 - (GLenum)pixelFormat
 {
-    return GL_BGRA;
+    return OEPixelFormat_BGRA;
 }
 
 - (GLenum)pixelType
 {
-    return GL_UNSIGNED_INT_8_8_8_8_REV;
+    return OEPixelType_UNSIGNED_INT_8_8_8_8_REV;
 }
 
 - (NSTimeInterval)frameInterval

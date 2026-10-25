@@ -25,6 +25,7 @@
  */
 
 #import <Cocoa/Cocoa.h>
+#import <Metal/Metal.h>
 #import <OpenEmuBase/OEGameCore.h>
 
 OE_EXPORTED_CLASS
@@ -36,8 +37,13 @@ OE_EXPORTED_CLASS
     _Atomic int _videoBitDepth;
 }
 
+@property (nonatomic, readonly, nullable) id<MTLDevice> metalDevice;
+@property (nonatomic, readonly, nullable) id<MTLTexture> metalTexture;
+
 - (void)videoInterrupt;
 - (void)swapBuffers;
+- (void)resizeMetalTextureWidth:(int)width height:(int)height;
 @end
 
 extern __weak MupenGameCore *_current;
+

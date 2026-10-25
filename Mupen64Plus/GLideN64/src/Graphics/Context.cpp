@@ -1,5 +1,5 @@
 #include "Context.h"
-#include "OpenGLContext/opengl_ContextImpl.h"
+#include "MetalContext/metal_ContextImpl.h"
 
 using namespace graphics;
 
@@ -29,7 +29,7 @@ Context::~Context() {
 
 void Context::init()
 {
-	m_impl.reset(new opengl::ContextImpl);
+	m_impl.reset(new metal::ContextImpl);
 	m_impl->init();
 	m_fbTexFormats.reset(m_impl->getFramebufferTextureFormats());
 	Multisampling = m_impl->isSupported(SpecialFeatures::Multisampling);

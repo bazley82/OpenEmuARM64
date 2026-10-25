@@ -301,6 +301,10 @@ void dynarec_gen_interrupt(void)
     gen_interrupt(&g_dev.r4300);
 }
 
+#ifndef IS_EXCLUDE_REG
+#define IS_EXCLUDE_REG(hr) ((hr)==EXCLUDE_REG)
+#endif
+
 static void clear_all_regs(signed char regmap[])
 {
   int hr;
@@ -310,7 +314,7 @@ static void clear_all_regs(signed char regmap[])
 static signed char get_reg(signed char regmap[],int r)
 {
   int hr;
-  for (hr=0;hr<HOST_REGS;hr++) if(hr!=EXCLUDE_REG&&regmap[hr]==r) return hr;
+  for (hr=0;hr<HOST_REGS;hr++) if(!IS_EXCLUDE_REG(hr)&&regmap[hr]==r) return hr;
   return -1;
 }
 
@@ -318,7 +322,7 @@ static signed char get_reg(signed char regmap[],int r)
 static signed char get_reg2(signed char regmap1[],signed char regmap2[],int r)
 {
   int hr;
-  for (hr=0;hr<HOST_REGS;hr++) if(hr!=EXCLUDE_REG&&regmap1[hr]==r&&regmap2[hr]==r) return hr;
+  for (hr=0;hr<HOST_REGS;hr++) if(!IS_EXCLUDE_REG(hr)&&regmap1[hr]==r&&regmap2[hr]==r) return hr;
   return -1;
 }
 
@@ -328,7 +332,7 @@ static int count_free_regs(signed char regmap[])
   int hr;
   for(hr=0;hr<HOST_REGS;hr++)
   {
-    if(hr!=EXCLUDE_REG) {
+    if(!IS_EXCLUDE_REG(hr)) {
       if(regmap[hr]<0) count++;
     }
   }
@@ -5910,8 +5914,8 @@ static void do_ccstub(int n)
         r=get_reg(branch_regs[i].regmap,RTEMP);
       }
 #if NEW_DYNAREC==NEW_DYNAREC_ARM64
-      if(r==18) {
-        // x18 is used for trampoline jumps, move it to another register (x0)
+      if(r==16||r==18) {
+        // x16 is used for trampoline jumps, move it to another register (x0)
         emit_mov(r,0);
         r=0;
         stubs[n][2]=jump_vaddr_reg[0];
@@ -6143,8 +6147,8 @@ static void rjump_assemble(int i,struct regstat *i_regs)
   #endif
   {
 #if NEW_DYNAREC==NEW_DYNAREC_ARM64
-  if(rs==18) {
-    // x18 is used for trampoline jumps, move it to another register (x0)
+  if(rs==16||rs==18) {
+    // x16 is used for trampoline jumps, move it to another register (x0)
     emit_mov(rs,0);
     rs=0;
   }
@@ -7426,8 +7430,8 @@ static void pagespan_ds(void)
   emit_jeq(0);
   store_regs_bt(regs[0].regmap,regs[0].is32,regs[0].dirty,-1);
 #if NEW_DYNAREC==NEW_DYNAREC_ARM64
-  if(btaddr==18) {
-    // x18 is used for trampoline jumps, move it to another register (x0)
+  if(btaddr==16||btaddr==18) {
+    // x16 is used for trampoline jumps, move it to another register (x0)
     emit_mov(btaddr,0);
     btaddr=0;
   }
@@ -7529,8 +7533,12 @@ void new_dynarec_init(void)
 #define DYNAMIC_CACHE_ADDR 2  // Put the dynarec cache at random address
 #define DOUBLE_CACHE_ADDR 3   // Put the dynarec cache at random address with RW address != RX address
 
+#if defined(__APPLE__)
+#define CACHE_ADDR DYNAMIC_CACHE_ADDR
+#else
 // Default to fixed cache address
 #define CACHE_ADDR FIXED_CACHE_ADDR
+#endif
 
 #if CACHE_ADDR==DOUBLE_CACHE_ADDR
   #include <unistd.h>
@@ -7560,10 +7568,17 @@ void new_dynarec_init(void)
                     -1, 0);
   base_addr_rx = base_addr;
 #else /*DYNAMIC_CACHE_ADDR*/
+#if defined(__APPLE__)
+  base_addr = mmap (NULL, 1<<TARGET_SIZE_2,
+                    PROT_READ | PROT_WRITE | PROT_EXEC,
+                    MAP_PRIVATE | MAP_ANONYMOUS | MAP_JIT,
+                    -1, 0);
+#else
   base_addr = mmap (NULL, 1<<TARGET_SIZE_2,
                     PROT_READ | PROT_WRITE | PROT_EXEC,
                     MAP_PRIVATE | MAP_ANONYMOUS,
                     -1, 0);
+#endif
   base_addr_rx = base_addr;
 #endif
 #elif NEW_DYNAREC == NEW_DYNAREC_ARM
@@ -10578,6 +10593,9 @@ int new_recompile_block(int addr)
   copy_size+=((slen*4)+4);
   //DebugMessage(M64MSG_VERBOSE, "Currently used memory for copy: %d",copy_size);
 
+  #if NEW_DYNAREC == NEW_DYNAREC_ARM64
+  jit_wx_enable_write();
+  #endif
   uintptr_t beginning=(uintptr_t)out;
   if((u_int)addr&1) {
     ds=1;
@@ -10879,6 +10897,9 @@ int new_recompile_block(int addr)
   u_int *ptr=(u_int*)copy;
   ptr[slen]=dirty_entry_count;
 
+  #if NEW_DYNAREC == NEW_DYNAREC_ARM64
+  jit_wx_enable_exec();
+  #endif
   #if NEW_DYNAREC >= NEW_DYNAREC_ARM
   intptr_t beginning_rx=((intptr_t)beginning-(intptr_t)base_addr)+(intptr_t)base_addr_rx;
   intptr_t out_rx=((intptr_t)out-(intptr_t)base_addr)+(intptr_t)base_addr_rx;

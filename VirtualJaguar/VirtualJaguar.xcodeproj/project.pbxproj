@@ -26,7 +26,6 @@
 		941CAB6C1995F1B20023BAF0 /* jagbios2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 941CAB6A1995F1B20023BAF0 /* jagbios2.cpp */; };
 		980BE278170989FE00511340 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 980BE277170989FE00511340 /* Cocoa.framework */; };
 		980BE282170989FE00511340 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 980BE280170989FE00511340 /* InfoPlist.strings */; };
-		980BE28B17098AB100511340 /* OpenGL.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 980BE28A17098AB100511340 /* OpenGL.framework */; };
 		980BE28D17098ABA00511340 /* OpenEmuBase.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 980BE28C17098ABA00511340 /* OpenEmuBase.framework */; };
 		9895124F170AD43E002E2694 /* blitter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98951200170AD43E002E2694 /* blitter.cpp */; };
 		98951250170AD43E002E2694 /* cdintf.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98951202170AD43E002E2694 /* cdintf.cpp */; };
@@ -99,7 +98,6 @@
 		980BE27F170989FE00511340 /* VirtualJaguar-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "VirtualJaguar-Info.plist"; sourceTree = "<group>"; };
 		980BE281170989FE00511340 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		980BE283170989FE00511340 /* VirtualJaguar-Prefix.pch */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "VirtualJaguar-Prefix.pch"; sourceTree = "<group>"; };
-		980BE28A17098AB100511340 /* OpenGL.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = OpenGL.framework; path = System/Library/Frameworks/OpenGL.framework; sourceTree = SDKROOT; };
 		980BE28C17098ABA00511340 /* OpenEmuBase.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = OpenEmuBase.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		98951200170AD43E002E2694 /* blitter.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = blitter.cpp; sourceTree = "<group>"; };
 		98951201170AD43E002E2694 /* blitter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = blitter.h; sourceTree = "<group>"; };
@@ -191,7 +189,6 @@
 			files = (
 				EBC604D818DF64BA006D28D9 /* libm68k.a in Frameworks */,
 				980BE28D17098ABA00511340 /* OpenEmuBase.framework in Frameworks */,
-				980BE28B17098AB100511340 /* OpenGL.framework in Frameworks */,
 				980BE278170989FE00511340 /* Cocoa.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -229,7 +226,6 @@
 			isa = PBXGroup;
 			children = (
 				980BE28C17098ABA00511340 /* OpenEmuBase.framework */,
-				980BE28A17098AB100511340 /* OpenGL.framework */,
 				980BE277170989FE00511340 /* Cocoa.framework */,
 				980BE279170989FE00511340 /* Other Frameworks */,
 			);
@@ -572,7 +568,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INSTALL_PATH = "\"$(USER_LIBRARY_DIR)/Application Support/OpenEmu/Cores\"";
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
 			};
@@ -601,7 +597,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INSTALL_PATH = "\"$(USER_LIBRARY_DIR)/Application Support/OpenEmu/Cores\"";
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -611,9 +607,13 @@
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					TARGET_BUILD_DIR,
+					"\"$(SRCROOT)/../OpenEmu-SDK/build/Release\"",
+					"\"$(SRCROOT)/../OpenEmu-SDK/build/Debug\"",
+					"\"$(SRCROOT)/../Frameworks\"",
 				);
 				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_VERSION = "";
@@ -624,6 +624,7 @@
 					"\"$(SRCROOT)/VirtualJaguar/src\"",
 					"$(TARGET_BUILD_DIR)",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				OTHER_CFLAGS = "-D__GCCUNIX__";
 				PRODUCT_BUNDLE_IDENTIFIER = "org.openemu.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -635,9 +636,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					TARGET_BUILD_DIR,
+					"\"$(SRCROOT)/../OpenEmu-SDK/build/Release\"",
+					"\"$(SRCROOT)/../OpenEmu-SDK/build/Debug\"",
+					"\"$(SRCROOT)/../Frameworks\"",
 				);
 				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_VERSION = "";
@@ -648,6 +653,7 @@
 					"\"$(SRCROOT)/VirtualJaguar/src\"",
 					"$(TARGET_BUILD_DIR)",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				OTHER_CFLAGS = "-D__GCCUNIX__";
 				PRODUCT_BUNDLE_IDENTIFIER = "org.openemu.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";

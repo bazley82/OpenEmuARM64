@@ -1,7 +1,6 @@
 #ifndef __OSINT_H
 #define __OSINT_H
-#import <OpenGL/gl.h>
-#import <OpenGL/glu.h>
+#import <Metal/Metal.h>
 #include "OEVectrexSystemResponderClient.h"
 
 #define EMU_TIMER                   20			// milliseconds per frame
@@ -13,6 +12,7 @@
 #define VECTREX_AUDIO_CHANNELS      1
 #define VECTREX_AUDIO_SAMPLES       441
 
+void osint_initMetal(id<MTLDevice> device, id<MTLTexture> targetTexture);
 void osint_render (void);
 int osint_msgs (void);
 void openCart(const char *romName);
@@ -25,4 +25,3 @@ void load_overlay(char *filename);
 extern uint8_t *pWave;
 
 #endif
-

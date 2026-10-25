@@ -1537,7 +1537,6 @@
 				ABB3C6651501BF8A00E0C22E /* AudioUnit.framework in Frameworks */,
 				ABB3C6661501BF8A00E0C22E /* Cocoa.framework in Frameworks */,
 				ABB3C6671501BF8A00E0C22E /* Foundation.framework in Frameworks */,
-				ABB3C6691501BF8A00E0C22E /* OpenGL.framework in Frameworks */,
 				ABB3C66A1501BF8A00E0C22E /* libz.dylib in Frameworks */,
 				ABC503B11AAC4355002FCD43 /* CoreAudio.framework in Frameworks */,
 				AB5785FD17176AFC002C5FC7 /* OpenEmuBase.framework in Frameworks */,
@@ -3574,12 +3573,18 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
+					"\"$(SRCROOT)/../../../OpenEmu-SDK/build/Debug\"",
+					"\"$(SRCROOT)/../../../DerivedData/OpenEmu/Build/Products/Release\"",
 					"\"$(SRCROOT)/openemu\"",
 				);
 				GCC_PREFIX_HEADER = openemu/DeSmuME_Prefix_OpenEmu.pch;
 				INFOPLIST_FILE = "openemu/Info (OpenEmu Plug-in).plist";
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				"MACOSX_DEPLOYMENT_TARGET[arch=arm64]" = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				"MACOSX_DEPLOYMENT_TARGET[arch=arm64]" = 12.0;
+				OTHER_CPLUSPLUSFLAGS = (
+					"$(inherited)",
+					"-Wno-c++11-narrowing",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = org.openemu.desmume;
 				PRODUCT_NAME = DeSmuME;
 				WRAPPER_EXTENSION = oecoreplugin;
@@ -3593,13 +3598,19 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
+					"\"$(SRCROOT)/../../../OpenEmu-SDK/build/Debug\"",
+					"\"$(SRCROOT)/../../../DerivedData/OpenEmu/Build/Products/Release\"",
 					"\"$(SRCROOT)/openemu\"",
 				);
 				GCC_PREFIX_HEADER = openemu/DeSmuME_Prefix_OpenEmu.pch;
 				INFOPLIST_FILE = "openemu/Info (OpenEmu Plug-in).plist";
 				LLVM_LTO = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				"MACOSX_DEPLOYMENT_TARGET[arch=arm64]" = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				"MACOSX_DEPLOYMENT_TARGET[arch=arm64]" = 12.0;
+				OTHER_CPLUSPLUSFLAGS = (
+					"$(inherited)",
+					"-Wno-c++11-narrowing",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = org.openemu.desmume;
 				PRODUCT_NAME = DeSmuME;
 				WRAPPER_EXTENSION = oecoreplugin;
@@ -3683,7 +3694,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_DYNAMIC_NO_PIC = YES;
 				GCC_FAST_MATH = YES;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -3708,7 +3719,7 @@
 				IBC_FLATTEN_NIBS = NO;
 				INFOPLIST_FILE = "Info (Debug).plist";
 				LD_NO_PIE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "DeSmuME (Debug)";
 				SDKROOT = macosx;
@@ -3749,7 +3760,7 @@
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_DYNAMIC_NO_PIC = YES;
 				GCC_FAST_MATH = YES;
 				GCC_GENERATE_DEBUGGING_SYMBOLS = NO;
@@ -3774,7 +3785,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_FILE = Info.plist;
 				LD_NO_PIE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_NAME = DeSmuME;
 				SDKROOT = macosx;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;

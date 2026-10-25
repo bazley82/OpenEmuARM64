@@ -17,6 +17,7 @@
 	along with the this software.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#ifdef HAVE_OPENGL
 #include "OGLRender.h"
 
 #include <stdio.h>
@@ -2894,3 +2895,4 @@ Render3DError OpenGLRenderer_2_1::RenderFinish()
 	
 	return OGLERROR_NOERR;
 }
+#endif // HAVE_OPENGL

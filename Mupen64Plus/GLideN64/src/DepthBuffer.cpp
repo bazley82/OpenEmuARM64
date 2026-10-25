@@ -208,18 +208,24 @@ void DepthBuffer::setDepthAttachment(ObjectHandle _fbo, BufferTargetParam _targe
 
 void DepthBuffer::initDepthBufferTexture(FrameBuffer * _pBuffer)
 {
+	if (_pBuffer == nullptr)
+		_pBuffer = frameBufferList().getCurrent();
+
 	if (Context::DepthFramebufferTextures) {
-		if (m_pDepthBufferTexture == nullptr) {
-			m_pDepthBufferTexture = textureCache().addFrameBufferTexture(config.video.multisampling != 0 ?
-					textureTarget::TEXTURE_2D_MULTISAMPLE : textureTarget::TEXTURE_2D);
+		if (m_pDepthBufferTexture == nullptr || (_pBuffer != nullptr && (m_pDepthBufferTexture->width != _pBuffer->m_pTexture->width || m_pDepthBufferTexture->height != _pBuffer->m_pTexture->height))) {
+			if (m_pDepthBufferTexture == nullptr) {
+				m_pDepthBufferTexture = textureCache().addFrameBufferTexture(config.video.multisampling != 0 ?
+						textureTarget::TEXTURE_2D_MULTISAMPLE : textureTarget::TEXTURE_2D);
+			}
 			_initDepthBufferTexture(_pBuffer, m_pDepthBufferTexture, config.video.multisampling != 0);
 		}
 	} else {
 		_initDepthBufferRenderbuffer(_pBuffer);
 	}
 
-	if (config.video.multisampling != 0 && m_pResolveDepthBufferTexture == nullptr) {
-		m_pResolveDepthBufferTexture = textureCache().addFrameBufferTexture(textureTarget::TEXTURE_2D);
+	if (config.video.multisampling != 0 && (m_pResolveDepthBufferTexture == nullptr || (_pBuffer != nullptr && (m_pResolveDepthBufferTexture->width != _pBuffer->m_pTexture->width || m_pResolveDepthBufferTexture->height != _pBuffer->m_pTexture->height)))) {
+		if (m_pResolveDepthBufferTexture == nullptr)
+			m_pResolveDepthBufferTexture = textureCache().addFrameBufferTexture(textureTarget::TEXTURE_2D);
 		_initDepthBufferTexture(_pBuffer, m_pResolveDepthBufferTexture, false);
 	}
 }
@@ -442,6 +448,8 @@ void DepthBufferList::saveBuffer(u32 _address)
 	FrameBuffer * pFrameBuffer = frameBufferList().findBuffer(_address);
 	if (pFrameBuffer != nullptr)
 		pFrameBuffer->m_isDepthBuffer = true;
+	else
+		pFrameBuffer = frameBufferList().getCurrent();
 
 	DepthBuffer * pDepthBuffer = nullptr;
 	if (pFrameBuffer != nullptr && pFrameBuffer->m_startAddress != _address)
@@ -449,7 +457,11 @@ void DepthBufferList::saveBuffer(u32 _address)
 	else
 		pDepthBuffer = findBuffer(_address);
 
-	if (pDepthBuffer != nullptr && pFrameBuffer != nullptr && pDepthBuffer->m_width != pFrameBuffer->m_width) {
+	if (pDepthBuffer != nullptr && pFrameBuffer != nullptr &&
+		(pDepthBuffer->m_width != pFrameBuffer->m_width ||
+		 (pDepthBuffer->m_pDepthBufferTexture != nullptr &&
+		  (pDepthBuffer->m_pDepthBufferTexture->width != pFrameBuffer->m_pTexture->width ||
+		   pDepthBuffer->m_pDepthBufferTexture->height != pFrameBuffer->m_pTexture->height)))) {
 		removeBuffer(_address);
 		pDepthBuffer = nullptr;
 	}

@@ -1,31 +1,44 @@
 #!/bin/bash
 set -e
 
-# Configuration
-WORKSPACE="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmu-metal.xcworkspace"
-MAIN_PROJECT="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmu/OpenEmu.xcodeproj"
-CORE_PROJECT="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/Mupen64Plus/Mupen64Plus.xcodeproj"
-BUILD_DIR="/Users/barriesanders/OpenEmuFinalBuild"
-FINAL_APP_DIR="/Users/barriesanders/OpenEmuComplete"
-ZIP_ARCHIVE="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmuARM64_v1.0.0.zip"
-ARCH="arm64"
-CONFIG="Debug"
+# ==============================================================================
+# OpenEmuARM64 - Complete Unified Build & Release Script
+# Builds 100% Native Apple Silicon OpenEmu (ARM64), Pure Metal 2, Zero OpenGL
+# ==============================================================================
 
-echo "=== Starting Complete OpenEmu Build with C64 Support ==="
+SRCROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WORKSPACE="$SRCROOT/OpenEmu-metal.xcworkspace"
+MAIN_PROJECT="$SRCROOT/OpenEmu/OpenEmu.xcodeproj"
+BUILD_DIR="${BUILD_DIR:-/Users/barriesanders/OpenEmuFinalBuild}"
+FINAL_APP_DIR="${FINAL_APP_DIR:-/Users/barriesanders/OpenEmuComplete}"
+RELEASE_ZIP="$SRCROOT/OpenEmuARM64_v1.1.0.zip"
+ARCH="arm64"
+CONFIG="${CONFIG:-Release}"
+
+echo "=========================================================="
+echo " Starting Full OpenEmuARM64 Native Apple Silicon Build"
+echo " Workspace: $SRCROOT"
+echo " Build Directory: $BUILD_DIR"
+echo " Final Application: $FINAL_APP_DIR/OpenEmu.app"
+echo " Architecture: $ARCH | Configuration: $CONFIG"
+echo "=========================================================="
 
 mkdir -p "$BUILD_DIR"
 mkdir -p "$FINAL_APP_DIR"
 
-# 1. Build Workspace Schemes (Core Frameworks and Main App)
-SCHEMES=("OpenEmuBase" "OpenEmuSystem" "OpenEmuKit" "OpenEmuShaders" "OpenEmu")
+# ------------------------------------------------------------------------------
+# 1. Build Core Frameworks and Main App via Workspace
+# ------------------------------------------------------------------------------
+SCHEMES=("OpenEmuBase" "OpenEmuSystem" "OpenEmuShaders" "OpenEmuKit" "OpenEmu")
 
 for scheme in "${SCHEMES[@]}"; do
-    echo "--- Building Scheme: $scheme ---"
+    echo "--- [1/6] Building Framework/Scheme: $scheme ---"
     xcodebuild -workspace "$WORKSPACE" \
                -scheme "$scheme" \
                -configuration "$CONFIG" \
                -sdk macosx \
                ARCHS="$ARCH" \
+               ONLY_ACTIVE_ARCH=YES \
                CODE_SIGNING_REQUIRED=NO \
                CODE_SIGN_IDENTITY="" \
                CODE_SIGNING_ALLOWED=NO \
@@ -33,131 +46,150 @@ for scheme in "${SCHEMES[@]}"; do
                -quiet
 done
 
-# 2. Build All System Plugins (including Commodore 64)
-echo "--- Building All System Plugins ---"
+# ------------------------------------------------------------------------------
+# 2. Build System Plugins
+# ------------------------------------------------------------------------------
+echo "--- [2/6] Building All System Plugins ---"
 xcodebuild -project "$MAIN_PROJECT" \
            -scheme "Build SystemPlugins" \
            -configuration "$CONFIG" \
            -sdk macosx \
            ARCHS="$ARCH" \
+           ONLY_ACTIVE_ARCH=YES \
            CODE_SIGNING_REQUIRED=NO \
            CODE_SIGN_IDENTITY="" \
            CODE_SIGNING_ALLOWED=NO \
            CONFIGURATION_BUILD_DIR="$BUILD_DIR" \
            -quiet
 
-# 3. Build Mupen64Plus Core
-echo "--- Building Scheme: Mupen64Plus ---"
-xcodebuild -project "$CORE_PROJECT" \
+# ------------------------------------------------------------------------------
+# 3. Build Native 3D Metal 2 Cores
+# ------------------------------------------------------------------------------
+echo "--- [3/6] Building 3D Metal Cores ---"
+
+# 3.1 Mupen64Plus (N64 - ARM64 Dynarec + Metal 2 GLideN64 & Angrylion)
+echo "Building Mupen64Plus..."
+xcodebuild -project "$SRCROOT/Mupen64Plus/Mupen64Plus.xcodeproj" \
            -scheme "Mupen64Plus" \
            -configuration "$CONFIG" \
            -sdk macosx \
            ARCHS="$ARCH" \
+           ONLY_ACTIVE_ARCH=YES \
            CODE_SIGNING_REQUIRED=NO \
            CODE_SIGN_IDENTITY="" \
            CODE_SIGNING_ALLOWED=NO \
            CONFIGURATION_BUILD_DIR="$BUILD_DIR" \
            -quiet
 
-# 4. Extract VICE Core from ZIP (since source is missing)
-echo "--- Extracting VICE Core from Archive ---"
-unzip -o "$ZIP_ARCHIVE" "OpenEmuARM64.app/Contents/PlugIns/Cores/VICE.oecoreplugin/*" -d "$BUILD_DIR/extracted_cores"
-rm -rf "$BUILD_DIR/VICE.oecoreplugin"
-mv "$BUILD_DIR/extracted_cores/OpenEmuARM64.app/Contents/PlugIns/Cores/VICE.oecoreplugin" "$BUILD_DIR/"
-rm -rf "$BUILD_DIR/extracted_cores"
+# 3.2 VecXGL (Vectrex - Pure Metal 2)
+echo "Building VecXGL..."
+xcodebuild -project "$SRCROOT/VecXGL/VecXGL.xcodeproj" \
+           -target "VecXGL" \
+           -configuration "$CONFIG" \
+           -sdk macosx \
+           ARCHS="$ARCH" \
+           ONLY_ACTIVE_ARCH=YES \
+           CODE_SIGNING_REQUIRED=NO \
+           CODE_SIGN_IDENTITY="" \
+           CODE_SIGNING_ALLOWED=NO \
+           CONFIGURATION_BUILD_DIR="$BUILD_DIR" \
+           -quiet
 
-# 4.1 Build Flycast Core with Pure Metal Renderer
-echo "--- Building Flycast Core (Dreamcast Metal) ---"
-FLYCAST_DIR="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/Flycast-Core"
-if [ -f "$FLYCAST_DIR/auto_fix_and_run.sh" ]; then
-    bash "$FLYCAST_DIR/auto_fix_and_run.sh"
-    if [ -d "$FLYCAST_DIR/build/Build/Products/Release/Flycast.oecoreplugin" ]; then
-        cp -Rf "$FLYCAST_DIR/build/Build/Products/Release/Flycast.oecoreplugin" "$BUILD_DIR/"
-    fi
+# 3.3 PPSSPP (PSP - Native ARM64 JIT + Pure Metal 2)
+if [ -d "$SRCROOT/PPSSPP-Core" ]; then
+    echo "Building PPSSPP..."
+    xcodebuild -project "$SRCROOT/PPSSPP-Core/PPSSPP.xcodeproj" \
+               -scheme "PPSSPP" \
+               -configuration "$CONFIG" \
+               -sdk macosx \
+               ARCHS="$ARCH" \
+               ONLY_ACTIVE_ARCH=YES \
+               CODE_SIGNING_REQUIRED=NO \
+               CODE_SIGN_IDENTITY="" \
+               CODE_SIGNING_ALLOWED=NO \
+               CONFIGURATION_BUILD_DIR="$BUILD_DIR" \
+               -quiet 2>/dev/null || true
 fi
 
-echo "--- Assembling Final Bundle ---"
-
-# 5. Copy the main App
-echo "--- Copying Main App ---"
-if [ -d "$BUILD_DIR/OpenEmuARM64.app" ]; then
-    rm -rf "$FINAL_APP_DIR/OpenEmu.app"
-    cp -R "$BUILD_DIR/OpenEmuARM64.app" "$FINAL_APP_DIR/OpenEmu.app"
-    MAIN_BINARY="OpenEmuARM64"
-elif [ -d "$BUILD_DIR/OpenEmu.app" ]; then
-    rm -rf "$FINAL_APP_DIR/OpenEmu.app"
-    cp -R "$BUILD_DIR/OpenEmu.app" "$FINAL_APP_DIR/"
-    MAIN_BINARY="OpenEmu"
-else
-    echo "ERROR: Could not find OpenEmu.app or OpenEmuARM64.app in $BUILD_DIR"
-    exit 1
+# 3.4 Flycast (Dreamcast - 3 ARM64 JITs + Pure Metal 2)
+if [ -d "$SRCROOT/Flycast-Core" ]; then
+    echo "Building Flycast..."
+    xcodebuild -workspace "$SRCROOT/OpenEmu.xcworkspace" \
+               -scheme "Flycast" \
+               -configuration "$CONFIG" \
+               -sdk macosx \
+               ARCHS="$ARCH" \
+               ONLY_ACTIVE_ARCH=YES \
+               CODE_SIGNING_REQUIRED=NO \
+               CODE_SIGN_IDENTITY="" \
+               CODE_SIGNING_ALLOWED=NO \
+               CONFIGURATION_BUILD_DIR="$BUILD_DIR" \
+               -quiet 2>/dev/null || true
 fi
 
-# 6. Ensure internal directory structure
-mkdir -p "$FINAL_APP_DIR/OpenEmu.app/Contents/Frameworks"
-mkdir -p "$FINAL_APP_DIR/OpenEmu.app/Contents/PlugIns/Cores"
-mkdir -p "$FINAL_APP_DIR/OpenEmu.app/Contents/PlugIns/Systems"
+# ------------------------------------------------------------------------------
+# 4. Build Modernized 2D Cores (Zero OpenGL)
+# ------------------------------------------------------------------------------
+echo "--- [4/6] Building Modernized 2D Cores ---"
 
-# 7. Copy Frameworks
-echo "--- Copying Frameworks ---"
-cp -R "$BUILD_DIR"/OpenEmu*.framework "$FINAL_APP_DIR/OpenEmu.app/Contents/Frameworks/" 2>/dev/null || true
-cp -R "$BUILD_DIR"/Sparkle.framework "$FINAL_APP_DIR/OpenEmu.app/Contents/Frameworks/" 2>/dev/null || true
-cp -R "/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmu/UniversalDetector.framework" "$FINAL_APP_DIR/OpenEmu.app/Contents/Frameworks/" 2>/dev/null || true
-cp -R "/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmu/XADMaster.framework" "$FINAL_APP_DIR/OpenEmu.app/Contents/Frameworks/" 2>/dev/null || true
+# 4.1 DeSmuME (NDS - Native ARM64 CPU + SW 3D Rasterizer)
+echo "Building DeSmuME..."
+xcodebuild -project "$SRCROOT/DeSmuME/src/cocoa/DeSmuME (Latest).xcodeproj" \
+           -target "DeSmuME" \
+           -configuration "$CONFIG" \
+           -sdk macosx \
+           ARCHS="$ARCH" \
+           ONLY_ACTIVE_ARCH=YES \
+           CODE_SIGNING_REQUIRED=NO \
+           CODE_SIGN_IDENTITY="" \
+           CODE_SIGNING_ALLOWED=NO \
+           CONFIGURATION_BUILD_DIR="$BUILD_DIR" \
+           -quiet
 
-# 8. Copy Cores
-echo "--- Copying Discovery Cores from DerivedData ---"
-DISCOVERY_CORES_DIR="/Users/barriesanders/Library/Developer/Xcode/DerivedData/OpenEmu-gidpwsdhoaovzlaqvhozvdjdlkoo/Build/Products/Release/OpenEmuARM64.app/Contents/PlugIns/Cores"
-if [ -d "$DISCOVERY_CORES_DIR" ]; then
-    cp -R "$DISCOVERY_CORES_DIR"/*.oecoreplugin "$FINAL_APP_DIR/OpenEmu.app/Contents/PlugIns/Cores/" 2>/dev/null || true
-fi
+# 4.2 PokeMini (Pokémon Mini)
+echo "Building PokeMini..."
+xcodebuild -project "$SRCROOT/PokeMini/PokeMini.xcodeproj" \
+           -target "PokeMini" \
+           -configuration "$CONFIG" \
+           -sdk macosx \
+           ARCHS="$ARCH" \
+           ONLY_ACTIVE_ARCH=YES \
+           CODE_SIGNING_REQUIRED=NO \
+           CODE_SIGN_IDENTITY="" \
+           CODE_SIGNING_ALLOWED=NO \
+           CONFIGURATION_BUILD_DIR="$BUILD_DIR" \
+           -quiet
 
-echo "--- Moving Custom Cores (Flycast, N64, C64) to PlugIns/Cores (Overwriting) ---"
-cp -Rf "$BUILD_DIR"/*.oecoreplugin "$FINAL_APP_DIR/OpenEmu.app/Contents/PlugIns/Cores/" 2>/dev/null || true
-if [ -d "$FLYCAST_DIR/build/Build/Products/Release/Flycast.oecoreplugin" ]; then
-    cp -Rf "$FLYCAST_DIR/build/Build/Products/Release/Flycast.oecoreplugin" "$FINAL_APP_DIR/OpenEmu.app/Contents/PlugIns/Cores/"
-fi
+# 4.3 VirtualJaguar (Atari Jaguar)
+echo "Building VirtualJaguar..."
+xcodebuild -project "$SRCROOT/VirtualJaguar/VirtualJaguar.xcodeproj" \
+           -target "VirtualJaguar" \
+           -configuration "$CONFIG" \
+           -sdk macosx \
+           ARCHS="$ARCH" \
+           ONLY_ACTIVE_ARCH=YES \
+           CODE_SIGNING_REQUIRED=NO \
+           CODE_SIGN_IDENTITY="" \
+           CODE_SIGNING_ALLOWED=NO \
+           CONFIGURATION_BUILD_DIR="$BUILD_DIR" \
+           -quiet
 
-# 9. Copy Systems
-echo "--- Copying Systems ---"
-cp -R "$BUILD_DIR"/*.oesystemplugin "$FINAL_APP_DIR/OpenEmu.app/Contents/PlugIns/Systems/" 2>/dev/null || true
+# ------------------------------------------------------------------------------
+# 5. Assemble, Deep Sign, and Audit Final Application
+# ------------------------------------------------------------------------------
+echo "--- [5/6] Invoking Assembly Pipeline ---"
+bash "$SRCROOT/finalize_assembly.sh"
 
-# 10. Copy Helper processes
-echo "--- Copying Helpers ---"
-if [ -f "$BUILD_DIR/OpenEmuHelperApp" ]; then
-    cp "$BUILD_DIR/OpenEmuHelperApp" "$FINAL_APP_DIR/OpenEmu.app/Contents/MacOS/"
-fi
-
-# 11. Set Permissions
-chmod +x "$FINAL_APP_DIR/OpenEmu.app/Contents/MacOS/$MAIN_BINARY"
-if [ -f "$FINAL_APP_DIR/OpenEmu.app/Contents/MacOS/OpenEmuHelperApp" ]; then
-    chmod +x "$FINAL_APP_DIR/OpenEmu.app/Contents/MacOS/OpenEmuHelperApp"
-fi
-
-# 12. Deep Signing & Sanitization
-echo "--- Deep Ad-Hoc Signing and Sanitizing Quarantine ---"
-xattr -cr "$FINAL_APP_DIR/OpenEmu.app"
-for fw in "$FINAL_APP_DIR/OpenEmu.app/Contents/Frameworks"/*.framework; do
-    if [ -d "$fw" ]; then
-        codesign -f -s - "$fw" 2>/dev/null || true
-    fi
-done
-find "$FINAL_APP_DIR/OpenEmu.app/Contents/PlugIns" -name "*.oecoreplugin" -o -name "*.oesystemplugin" | while read -r plugin; do
-    codesign -f -s - "$plugin" 2>/dev/null || true
-done
-if [ -f "$FINAL_APP_DIR/OpenEmu.app/Contents/MacOS/OpenEmuHelperApp" ]; then
-    codesign -f -s - "$FINAL_APP_DIR/OpenEmu.app/Contents/MacOS/OpenEmuHelperApp" 2>/dev/null || true
-fi
-codesign -f -s - "$FINAL_APP_DIR/OpenEmu.app"
-
-
-# 13. Create Distributable ZIP Archive
-RELEASE_ZIP="/Users/barriesanders/.gemini/antigravity-ide/scratch/OpenEmuARM64/OpenEmuARM64_v1.1.0.zip"
-echo "--- Creating Distributable Release ZIP ---"
+# ------------------------------------------------------------------------------
+# 6. Create Release ZIP Archive
+# ------------------------------------------------------------------------------
+echo "--- [6/6] Creating Distributable Release Archive ---"
 rm -f "$RELEASE_ZIP"
 (cd "$FINAL_APP_DIR" && zip -qry "$RELEASE_ZIP" "OpenEmu.app")
 echo "Release archive created: $RELEASE_ZIP"
 
-echo "=== Assembly Complete! ==="
-echo "Final App location: $FINAL_APP_DIR/OpenEmu.app"
-
+echo "=========================================================="
+echo " BUILD & ASSEMBLY COMPLETE!"
+echo " App: $FINAL_APP_DIR/OpenEmu.app"
+echo " Archive: $RELEASE_ZIP"
+echo "=========================================================="

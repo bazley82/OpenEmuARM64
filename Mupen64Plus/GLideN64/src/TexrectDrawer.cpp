@@ -109,7 +109,9 @@ void TexrectDrawer::destroy()
 void TexrectDrawer::_setViewport() const
 {
 	const u32 bufferWidth = m_pBuffer == nullptr ? VI.width : m_pBuffer->m_width;
-	gfxContext.setViewport(0, 0, bufferWidth, VI_GetMaxBufferHeight(bufferWidth));
+	const u32 bufferHeight = (m_pBuffer != nullptr && m_pBuffer->m_height > 1) ? m_pBuffer->m_height :
+		(VI.height > 1 ? VI.height : VI_GetMaxBufferHeight(static_cast<u16>(bufferWidth)));
+	gfxContext.setViewport(0, 0, bufferWidth, bufferHeight);
 }
 
 void TexrectDrawer::_setDrawBuffer()

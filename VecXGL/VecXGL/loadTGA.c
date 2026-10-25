@@ -1,7 +1,7 @@
 // VecXGL 1.2 (SDL/Win32)
 // 
 // TGA - loading code
-// Can load 24-bit RLE compressed or uncompressed images
+// Can load 24-bit or 32-bit RLE compressed or uncompressed images
 //
 // Most of this code from NeHe example.
 // RLE-decompressing portion by James Higgs 2007
@@ -10,23 +10,21 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#import <OpenGL/gl.h>
-#import <OpenGL/glu.h>
+#include <stdint.h>
 #include "overlay.h"
 
 extern TextureImage g_overlay;										// Storage For One Texture
 
-// Load TGA for texture
+// Load TGA for texture (decodes into 32-bit RGBA8 in g_overlay.imageData)
 int LoadTGA (char *filename)			// Loads A TGA File Into Memory
 {
-	GLubyte		header[18];									// TGA Header
-	GLubyte		tgaType;									// 2 = uncompr RGB, 10 = compr RGB
-	GLuint		bytesPerPixel;								// Holds Number Of Bytes Per Pixel Used In The TGA File
-	GLuint		imageSize;									// Used To Store The Image Size When Setting Aside Ram
-	GLuint		temp;										// Temporary Variable
-	GLuint		type = GL_RGBA;								// Set The Default GL Mode To RBGA (32 BPP)
-	GLuint		i;
-	GLuint		pos = 0;
+	uint8_t		header[18];									// TGA Header
+	uint8_t		tgaType;									// 2 = uncompr RGB, 10 = compr RGB
+	uint32_t	bytesPerPixel;								// Holds Number Of Bytes Per Pixel Used In The TGA File
+	uint32_t	pixelCount;
+	uint32_t	rgbaSize;
+	uint32_t	i;
+	uint32_t	pixelIdx = 0;
 	unsigned char value[4];
 
 	FILE *file = fopen(filename, "rb");						// Open The TGA File
@@ -54,48 +52,73 @@ int LoadTGA (char *filename)			// Loads A TGA File Into Memory
 		g_overlay.height	<=0	||								// Is The Height Less Than Or Equal To Zero
 		(header[16]!=24 && header[16]!=32))					// Is The TGA 24 or 32 Bit?
 	{
+		g_overlay.width = 0;
+		g_overlay.height = 0;
 		fclose(file);										// If Anything Failed, Close The File
 		return 0;										// Return False
 	}
 
-	g_overlay.bpp	= header[16];							// Grab The TGA's Bits Per Pixel (24 or 32)
-	bytesPerPixel	= g_overlay.bpp/8;						// Divide By 8 To Get The Bytes Per Pixel
-	imageSize		= g_overlay.width*g_overlay.height*bytesPerPixel;	// Calculate The Memory Required For The TGA Data
+	g_overlay.bpp	= 32;									// Output is always 32-bit RGBA8 for Metal
+	bytesPerPixel	= header[16] / 8;						// Source bytes per pixel (3 or 4)
+	pixelCount		= g_overlay.width * g_overlay.height;
+	rgbaSize		= pixelCount * 4;
 	g_overlay.upsideDown = (header[17] & 0x20) ? 0 : 1;		// If TGA origin is bottom-left
+
+	if (g_overlay.imageData != NULL) {
+		free(g_overlay.imageData);
+		g_overlay.imageData = NULL;
+	}
+
+	g_overlay.imageData = (uint8_t *)malloc(rgbaSize);
+	if (g_overlay.imageData == NULL) {
+		g_overlay.width = 0;
+		g_overlay.height = 0;
+		fclose(file);
+		return 0;
+	}
 
 	if ( 2 == tgaType )
 	{
 		// uncompressed RGB (24 or 32-bit)
-		g_overlay.imageData=(GLubyte *)malloc(imageSize);		// Reserve Memory To Hold The TGA Data
-
-		if(	g_overlay.imageData==NULL ||							// Does The Storage Memory Exist?
-			fread(g_overlay.imageData, 1, imageSize, file)!=imageSize)	// Does The Image Size Match The Memory Reserved?
+		uint32_t rawSize = pixelCount * bytesPerPixel;
+		uint8_t *rawData = (uint8_t *)malloc(rawSize);
+		if (rawData == NULL || fread(rawData, 1, rawSize, file) != rawSize)
 		{
-			if(g_overlay.imageData!=NULL)						// Was Image Data Loaded
-				free(g_overlay.imageData);						// If So, Release The Image Data
-
-			fclose(file);										// Close The File
-			return 0;											// Return False
+			if (rawData != NULL)
+				free(rawData);
+			free(g_overlay.imageData);
+			g_overlay.imageData = NULL;
+			g_overlay.width = 0;
+			g_overlay.height = 0;
+			fclose(file);
+			return 0;
 		}
 
-		for (i=0; i < imageSize; i += bytesPerPixel)
+		for (i = 0; i < pixelCount; i++)
 		{
-			temp = g_overlay.imageData[i];						// Temporarily Store The Value At Image Data 'i'
-			g_overlay.imageData[i] = g_overlay.imageData[i + 2];	// Set The 1st Byte To The Value Of The 3rd Byte
-			g_overlay.imageData[i + 2] = temp;					// Set The 3rd Byte To The Value In 'temp' (1st Byte Value)
+			uint8_t *src = &rawData[i * bytesPerPixel];
+			uint8_t *dst = &g_overlay.imageData[i * 4];
+			dst[0] = src[2]; // R
+			dst[1] = src[1]; // G
+			dst[2] = src[0]; // B
+			dst[3] = (bytesPerPixel == 4) ? src[3] : 255; // A
 		}
+		free(rawData);
 	}
 	else if (10 == tgaType)
 	{
 		// RLE compressed RGB (24 or 32-bit)
-		g_overlay.imageData=(GLubyte *)malloc(imageSize);		// Reserve Memory To Hold The TGA Data
-		pos = 0;
-		while(1)
+		pixelIdx = 0;
+		while (pixelIdx < pixelCount)
 		{
 			// read packet header
-			unsigned char ph; // = fgetc(file);
-			if (fread(&ph, 1, 1, file)!=1)
+			unsigned char ph;
+			if (fread(&ph, 1, 1, file) != 1)
 			{
+				free(g_overlay.imageData);
+				g_overlay.imageData = NULL;
+				g_overlay.width = 0;
+				g_overlay.height = 0;
 				fclose(file);
 				return 0;
 			}
@@ -104,64 +127,35 @@ int LoadTGA (char *filename)			// Loads A TGA File Into Memory
 			{
 				// run-length packet
 				unsigned int len = (ph & 0x7F) + 1;
-				fread(value, 1, bytesPerPixel, file);
-				for (i=0; i<len; i++)
+				if (fread(value, 1, bytesPerPixel, file) != bytesPerPixel)
+					break;
+				for (i = 0; i < len && pixelIdx < pixelCount; i++, pixelIdx++)
 				{
-					g_overlay.imageData[pos] = value[2];
-					g_overlay.imageData[pos+1] = value[1];
-					g_overlay.imageData[pos+2] = value[0];
-					pos += bytesPerPixel;
+					uint8_t *dst = &g_overlay.imageData[pixelIdx * 4];
+					dst[0] = value[2];
+					dst[1] = value[1];
+					dst[2] = value[0];
+					dst[3] = (bytesPerPixel == 4) ? value[3] : 255;
 				}
 			}
 			else
 			{
 				// "raw" packet
 				unsigned int len = (ph & 0x7F) + 1;
-				for (i=0; i<len; i++)
+				for (i = 0; i < len && pixelIdx < pixelCount; i++, pixelIdx++)
 				{
-					fread(value, 1, bytesPerPixel, file);
-					g_overlay.imageData[pos] = value[2];
-					g_overlay.imageData[pos+1] = value[1];
-					g_overlay.imageData[pos+2] = value[0];
-					pos += bytesPerPixel;
+					if (fread(value, 1, bytesPerPixel, file) != bytesPerPixel)
+						break;
+					uint8_t *dst = &g_overlay.imageData[pixelIdx * 4];
+					dst[0] = value[2];
+					dst[1] = value[1];
+					dst[2] = value[0];
+					dst[3] = (bytesPerPixel == 4) ? value[3] : 255;
 				}
 			}
-			if (pos >= imageSize)
-				break;
 		}
-
 	}
 
 	fclose (file);											// Close The File
-
-	// resize if neccessary
-	if (g_overlay.width != 512 || g_overlay.height != 512)
-	{
-		GLubyte* newImageData = (GLubyte *)malloc(512*512*bytesPerPixel);		// Reserve Memory To Hold The RGB Data
-		gluScaleImage(GL_RGB, g_overlay.width, g_overlay.height, GL_UNSIGNED_BYTE, g_overlay.imageData, 
-						512, 512, GL_UNSIGNED_BYTE, newImageData);
-		free(g_overlay.imageData);
-		g_overlay.imageData = newImageData;
-		g_overlay.width = 512;
-		g_overlay.height = 512;
-	}
-
-	// Build A Texture From The Data
-	glGenTextures(1, &g_overlay.texID);					// Generate OpenGL texture IDs
-
-	glBindTexture(GL_TEXTURE_2D, g_overlay.texID);			// Bind Our Texture
-	glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);	// Linear Filtered
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);	// Linear Filtered
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
-
-	if (g_overlay.bpp==24)									// Was The TGA 24 Bits
-	{
-		type=GL_RGB;										// If So Set The 'type' To GL_RGB
-	}
-
-	glTexImage2D(GL_TEXTURE_2D, 0, type, g_overlay.width, g_overlay.height, 0, type, GL_UNSIGNED_BYTE, g_overlay.imageData);
-
-	return 1;											// Texture Building Went Ok, Return True
+	return 1;											// Texture Decoding Went Ok, Return True
 }

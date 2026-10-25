@@ -25,7 +25,6 @@
 #import "cocoa_input.h"
 #import "OESoundInterface.h"
 #import "OENDSSystemResponderClient.h"
-#include <OpenGL/gl.h>
 #include "../../NDSSystem.h"
 #include "../../GPU.h"
 #undef BOOL
@@ -345,17 +344,17 @@ static OEIntPoint _NDSRotatePointAroundOrigin(OEIntPoint p, int deg)
 
 - (GLenum)pixelFormat
 {
-	return GL_RGBA;
+	return OEPixelFormat_RGBA;
 }
 
 - (GLenum)pixelType
 {
-	return GL_UNSIGNED_SHORT_1_5_5_5_REV;
+	return OEPixelType_UNSIGNED_SHORT_1_5_5_5_REV;
 }
 
 - (GLenum)internalPixelFormat
 {
-	return GL_RGB5_A1;
+	return 0x8057; // GL_RGB5_A1
 }
 
 - (NSTimeInterval)frameInterval

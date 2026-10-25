@@ -45,7 +45,8 @@
 		3D208DCD11824C2200BEAA42 /* README in Resources */ = {isa = PBXBuildFile; fileRef = 3D208CE211824C2200BEAA42 /* README */; };
 		3D208E4B11824D7A00BEAA42 /* lgpl-license in Resources */ = {isa = PBXBuildFile; fileRef = 3D208CDA11824C2200BEAA42 /* lgpl-license */; };
 		3D208E4C11824D7B00BEAA42 /* gpl-license in Resources */ = {isa = PBXBuildFile; fileRef = 3D208CD911824C2200BEAA42 /* gpl-license */; };
-		3D208E981182550400BEAA42 /* OpenGL.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D208E971182550400BEAA42 /* OpenGL.framework */; };
+		3D208E981182550400BEAA42 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D208E971182550400BEAA42 /* Metal.framework */; };
+		AA000005259A6DD2002ED39D /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA000004259A6DD2002ED39D /* QuartzCore.framework */; };
 		3D208E9E1182551500BEAA42 /* libz.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D208E9D1182551500BEAA42 /* libz.dylib */; };
 		3D208F821182B00300BEAA42 /* MupenGameCore.m in Sources */ = {isa = PBXBuildFile; fileRef = 3D208F811182B00300BEAA42 /* MupenGameCore.m */; };
 		3D8B35D812260F9D00C4C844 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 3D8B35D712260F9D00C4C844 /* main.m */; };
@@ -82,7 +83,8 @@
 		872587AC1F57A7B500ECDD73 /* mupen64plus-video-angrylion-rdp-plus.so in CopyFiles */ = {isa = PBXBuildFile; fileRef = 8759F0FA1F579625009CBC01 /* mupen64plus-video-angrylion-rdp-plus.so */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		8755038C1E74C51D002222F3 /* SDLStubs.m in Sources */ = {isa = PBXBuildFile; fileRef = 3D00F0801183E52F002995A1 /* SDLStubs.m */; };
 		8755038E1E74C51D002222F3 /* libz.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D208E9D1182551500BEAA42 /* libz.dylib */; };
-		8755038F1E74C51D002222F3 /* OpenGL.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D208E971182550400BEAA42 /* OpenGL.framework */; };
+		8755038F1E74C51D002222F3 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D208E971182550400BEAA42 /* Metal.framework */; };
+		AA000006259A6DD2002ED39D /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA000004259A6DD2002ED39D /* QuartzCore.framework */; };
 		875503901E74C51D002222F3 /* libpng.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3DC2145C166C6D7F0014251E /* libpng.a */; };
 		875503911E74C51D002222F3 /* OpenEmuBase.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C6D120F61711312600E868A8 /* OpenEmuBase.framework */; };
 		875505091E74C7BF002222F3 /* 3DMath.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 875503B01E74C7BE002222F3 /* 3DMath.cpp */; };
@@ -105,6 +107,7 @@
 		8755054A1E74C7BF002222F3 /* CombinerProgram.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 875504581E74C7BE002222F3 /* CombinerProgram.cpp */; };
 		8755054B1E74C7BF002222F3 /* Context.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8755045A1E74C7BF002222F3 /* Context.cpp */; };
 		8755054C1E74C7BF002222F3 /* ObjectHandle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8755045E1E74C7BF002222F3 /* ObjectHandle.cpp */; };
+		AA000002259A6DD2002ED39D /* metal_ContextImpl.mm in Sources */ = {isa = PBXBuildFile; fileRef = AA000001259A6DD2002ED39D /* metal_ContextImpl.mm */; };
 		8755054D1E74C7BF002222F3 /* GLFunctions.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 875504611E74C7BF002222F3 /* GLFunctions.cpp */; };
 		8755054E1E74C7BF002222F3 /* glsl_CombinerInputs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 875504641E74C7BF002222F3 /* glsl_CombinerInputs.cpp */; };
 		8755054F1E74C7BF002222F3 /* glsl_CombinerProgramBuilder.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 875504661E74C7BF002222F3 /* glsl_CombinerProgramBuilder.cpp */; };
@@ -153,7 +156,8 @@
 		875505971E74EB2D002222F3 /* GLideN64.custom.ini in Resources */ = {isa = PBXBuildFile; fileRef = 875503991E74C7BE002222F3 /* GLideN64.custom.ini */; };
 		8759F0F11F579625009CBC01 /* SDLStubs.m in Sources */ = {isa = PBXBuildFile; fileRef = 3D00F0801183E52F002995A1 /* SDLStubs.m */; };
 		8759F0F31F579625009CBC01 /* libz.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D208E9D1182551500BEAA42 /* libz.dylib */; };
-		8759F0F41F579625009CBC01 /* OpenGL.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D208E971182550400BEAA42 /* OpenGL.framework */; };
+		8759F0F41F579625009CBC01 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D208E971182550400BEAA42 /* Metal.framework */; };
+		AA000007259A6DD2002ED39D /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA000004259A6DD2002ED39D /* QuartzCore.framework */; };
 		8759F0F51F579625009CBC01 /* libpng.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3DC2145C166C6D7F0014251E /* libpng.a */; };
 		8759F0F61F579625009CBC01 /* OpenEmuBase.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C6D120F61711312600E868A8 /* OpenEmuBase.framework */; };
 		8784164D25993CA3002ED39D /* config.c in Sources */ = {isa = PBXBuildFile; fileRef = 8784164825993CA2002ED39D /* config.c */; };
@@ -451,7 +455,8 @@
 		3D208D6A11824C2200BEAA42 /* dummy_video.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = dummy_video.h; sourceTree = "<group>"; };
 		3D208D6B11824C2200BEAA42 /* plugin.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = plugin.c; sourceTree = "<group>"; };
 		3D208D6C11824C2200BEAA42 /* plugin.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = plugin.h; sourceTree = "<group>"; };
-		3D208E971182550400BEAA42 /* OpenGL.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = OpenGL.framework; path = System/Library/Frameworks/OpenGL.framework; sourceTree = SDKROOT; };
+		3D208E971182550400BEAA42 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		AA000004259A6DD2002ED39D /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		3D208E9D1182551500BEAA42 /* libz.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libz.dylib; path = usr/lib/libz.dylib; sourceTree = SDKROOT; };
 		3D208F801182B00300BEAA42 /* MupenGameCore.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MupenGameCore.h; sourceTree = "<group>"; };
 		3D208F811182B00300BEAA42 /* MupenGameCore.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MupenGameCore.m; sourceTree = "<group>"; };
@@ -699,6 +704,8 @@
 		8755045A1E74C7BF002222F3 /* Context.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Context.cpp; sourceTree = "<group>"; };
 		8755045B1E74C7BF002222F3 /* Context.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Context.h; sourceTree = "<group>"; };
 		8755045C1E74C7BF002222F3 /* ContextImpl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ContextImpl.h; sourceTree = "<group>"; };
+		AA000001259A6DD2002ED39D /* metal_ContextImpl.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = metal_ContextImpl.mm; path = MetalContext/metal_ContextImpl.mm; sourceTree = "<group>"; };
+		AA000003259A6DD2002ED39D /* metal_ContextImpl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = metal_ContextImpl.h; path = MetalContext/metal_ContextImpl.h; sourceTree = "<group>"; };
 		8755045E1E74C7BF002222F3 /* ObjectHandle.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ObjectHandle.cpp; sourceTree = "<group>"; };
 		875504611E74C7BF002222F3 /* GLFunctions.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = GLFunctions.cpp; sourceTree = "<group>"; };
 		875504621E74C7BF002222F3 /* GLFunctions.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GLFunctions.h; sourceTree = "<group>"; };
@@ -1036,7 +1043,7 @@
 		87841AE5259A6DD2002ED39D /* gl_core_3_3.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = gl_core_3_3.h; sourceTree = "<group>"; };
 		87841AE6259A6DD2002ED39D /* vdac.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = vdac.h; sourceTree = "<group>"; };
 		87841AE7259A6DD2002ED39D /* gl_core_3_3.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = gl_core_3_3.c; sourceTree = "<group>"; };
-		87841AE8259A6DD2002ED39D /* vdac.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = vdac.c; sourceTree = "<group>"; };
+		87841AE8259A6DD2002ED39D /* vdac.c */ = {isa = PBXFileReference; explicitFileType = sourcecode.c.objc; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = vdac.c; sourceTree = "<group>"; };
 		87841AE9259A6DD2002ED39D /* screen.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = screen.h; sourceTree = "<group>"; };
 		87841AEA259A6DD2002ED39D /* gl_proc.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = gl_proc.h; sourceTree = "<group>"; };
 		87841B53259AF759002ED39D /* opengl_WrappedFunctions.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = opengl_WrappedFunctions.cpp; sourceTree = "<group>"; };
@@ -1170,7 +1177,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				8755038E1E74C51D002222F3 /* libz.dylib in Frameworks */,
-				8755038F1E74C51D002222F3 /* OpenGL.framework in Frameworks */,
+				8755038F1E74C51D002222F3 /* Metal.framework in Frameworks */,
+				AA000006259A6DD2002ED39D /* QuartzCore.framework in Frameworks */,
 				875503901E74C51D002222F3 /* libpng.a in Frameworks */,
 				875503911E74C51D002222F3 /* OpenEmuBase.framework in Frameworks */,
 			);
@@ -1181,7 +1189,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				8759F0F31F579625009CBC01 /* libz.dylib in Frameworks */,
-				8759F0F41F579625009CBC01 /* OpenGL.framework in Frameworks */,
+				8759F0F41F579625009CBC01 /* Metal.framework in Frameworks */,
+				AA000007259A6DD2002ED39D /* QuartzCore.framework in Frameworks */,
 				8759F0F51F579625009CBC01 /* libpng.a in Frameworks */,
 				8759F0F61F579625009CBC01 /* OpenEmuBase.framework in Frameworks */,
 			);
@@ -1192,7 +1201,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				8D5B49B4048680CD000E48DA /* Cocoa.framework in Frameworks */,
-				3D208E981182550400BEAA42 /* OpenGL.framework in Frameworks */,
+				3D208E981182550400BEAA42 /* Metal.framework in Frameworks */,
+				AA000005259A6DD2002ED39D /* QuartzCore.framework in Frameworks */,
 				C6D120F71711312600E868A8 /* OpenEmuBase.framework in Frameworks */,
 				3D208E9E1182551500BEAA42 /* libz.dylib in Frameworks */,
 			);
@@ -1255,7 +1265,8 @@
 			children = (
 				3DC2145B166C6D7F0014251E /* png */,
 				1058C7ADFEA557BF11CA2CBB /* Cocoa.framework */,
-				3D208E971182550400BEAA42 /* OpenGL.framework */,
+				3D208E971182550400BEAA42 /* Metal.framework */,
+				AA000004259A6DD2002ED39D /* QuartzCore.framework */,
 				3D208E9D1182551500BEAA42 /* libz.dylib */,
 			);
 			name = "Linked Frameworks";
@@ -1980,6 +1991,8 @@
 				8755045A1E74C7BF002222F3 /* Context.cpp */,
 				8755045B1E74C7BF002222F3 /* Context.h */,
 				8755045C1E74C7BF002222F3 /* ContextImpl.h */,
+				AA000001259A6DD2002ED39D /* metal_ContextImpl.mm */,
+				AA000003259A6DD2002ED39D /* metal_ContextImpl.h */,
 				8755045E1E74C7BF002222F3 /* ObjectHandle.cpp */,
 				875504601E74C7BF002222F3 /* OpenGLContext */,
 				8755049C1E74C7BF002222F3 /* ShaderProgram.h */,
@@ -3115,38 +3128,11 @@
 				875505181E74C7BF002222F3 /* DepthBufferRender.cpp in Sources */,
 				875505101E74C7BF002222F3 /* CommonAPIImpl_common.cpp in Sources */,
 				8755054B1E74C7BF002222F3 /* Context.cpp in Sources */,
+				AA000002259A6DD2002ED39D /* metal_ContextImpl.mm in Sources */,
 				8755054A1E74C7BF002222F3 /* CombinerProgram.cpp in Sources */,
 				8755054C1E74C7BF002222F3 /* ObjectHandle.cpp in Sources */,
-				8755054D1E74C7BF002222F3 /* GLFunctions.cpp in Sources */,
-				87841B60259AF7D5002ED39D /* opengl_Command.cpp in Sources */,
-				87841B6A259AF7DA002ED39D /* opengl_ObjectPool.cpp in Sources */,
-				87841B74259AF7F3002ED39D /* opengl_WrappedFunctions.cpp in Sources */,
-				87841B7E259AF7FD002ED39D /* opengl_Wrapper.cpp in Sources */,
-				87841B88259AF800002ED39D /* RingBufferPool.cpp in Sources */,
 				3E82BC481F507B940081AF7B /* DebugDump.cpp in Sources */,
-				875505581E74C7BF002222F3 /* opengl_Attributes.cpp in Sources */,
 				87FB3C05214DCEDD00A221BE /* TextDrawerStub.cpp in Sources */,
-				875505591E74C7BF002222F3 /* opengl_BufferedDrawer.cpp in Sources */,
-				8755055A1E74C7BF002222F3 /* opengl_BufferManipulationObjectFactory.cpp in Sources */,
-				8755055B1E74C7BF002222F3 /* opengl_CachedFunctions.cpp in Sources */,
-				8755055C1E74C7BF002222F3 /* opengl_ColorBufferReaderWithBufferStorage.cpp in Sources */,
-				8755055E1E74C7BF002222F3 /* opengl_ColorBufferReaderWithPixelBuffer.cpp in Sources */,
-				8755055F1E74C7BF002222F3 /* opengl_ColorBufferReaderWithReadPixels.cpp in Sources */,
-				875505601E74C7BF002222F3 /* opengl_ContextImpl.cpp in Sources */,
-				875505611E74C7BF002222F3 /* opengl_GLInfo.cpp in Sources */,
-				875505621E74C7BF002222F3 /* opengl_Parameters.cpp in Sources */,
-				875505631E74C7BF002222F3 /* opengl_TextureManipulationObjectFactory.cpp in Sources */,
-				875505641E74C7BF002222F3 /* opengl_UnbufferedDrawer.cpp in Sources */,
-				EE2BBC41225AD5050007BF6F /* GraphicBuffer.cpp in Sources */,
-				875505651E74C7BF002222F3 /* opengl_Utils.cpp in Sources */,
-				8755054E1E74C7BF002222F3 /* glsl_CombinerInputs.cpp in Sources */,
-				8755054F1E74C7BF002222F3 /* glsl_CombinerProgramBuilder.cpp in Sources */,
-				875505501E74C7BF002222F3 /* glsl_CombinerProgramImpl.cpp in Sources */,
-				875505511E74C7BF002222F3 /* glsl_CombinerProgramUniformFactory.cpp in Sources */,
-				87FB3C19214DED1800A221BE /* glsl_FXAA.cpp in Sources */,
-				875505521E74C7BF002222F3 /* glsl_ShaderStorage.cpp in Sources */,
-				875505531E74C7BF002222F3 /* glsl_SpecialShadersFactory.cpp in Sources */,
-				875505541E74C7BF002222F3 /* glsl_Utils.cpp in Sources */,
 				875505851E74C7BF002222F3 /* TxFilterStub.cpp in Sources */,
 				875505731E74C7BF002222F3 /* MupenPlusPluginAPI.cpp in Sources */,
 				EE2BBC48225AD6520007BF6F /* MemoryStatus_mupenplus.cpp in Sources */,
@@ -3156,7 +3142,6 @@
 				875505721E74C7BF002222F3 /* MupenPlusAPIImpl.cpp in Sources */,
 				3E82BC561F507C380081AF7B /* ColorBufferReader.cpp in Sources */,
 				EE2BBC46225AD5380007BF6F /* iob.cpp in Sources */,
-				875505571E74C7BF002222F3 /* mupen64plus_DisplayWindow.cpp in Sources */,
 				8723F7341F74A4D7003E572A /* F3D.cpp in Sources */,
 				8723F7351F74A4D7003E572A /* F3DAM.cpp in Sources */,
 				8723F7361F74A4D7003E572A /* F3DBETA.cpp in Sources */,
@@ -3175,7 +3160,6 @@
 				87FB3C18214DECE300A221BE /* F5Rogue.cpp in Sources */,
 				8723F7431F74A4D7003E572A /* L3D.cpp in Sources */,
 				8723F7441F74A4D7003E572A /* L3DEX.cpp in Sources */,
-				EE2BBC40225AD5050007BF6F /* libhardware.cpp in Sources */,
 				8723F7451F74A4D7003E572A /* L3DEX2.cpp in Sources */,
 				8723F7461F74A4D7003E572A /* S2DEX.cpp in Sources */,
 				8723F7471F74A4D7003E572A /* S2DEX2.cpp in Sources */,
@@ -3212,7 +3196,6 @@
 				87841AF1259A6DD2002ED39D /* lerp.c in Sources */,
 				87841AEF259A6DD2002ED39D /* restore.c in Sources */,
 				87841AEE259A6DD2002ED39D /* video.c in Sources */,
-				87841B08259A6DD2002ED39D /* gl_core_3_3.c in Sources */,
 				87841B09259A6DD2002ED39D /* vdac.c in Sources */,
 				87841B02259A6DD2002ED39D /* gfx_m64p.c in Sources */,
 				87841B00259A6DD2002ED39D /* msg.c in Sources */,
@@ -3551,7 +3534,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LLVM_LTO = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -3602,7 +3585,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LLVM_LTO = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				SDKROOT = macosx;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 			};

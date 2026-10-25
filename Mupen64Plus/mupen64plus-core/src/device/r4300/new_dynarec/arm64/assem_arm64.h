@@ -5,6 +5,7 @@
 #define HOST_CCREG 20 /* callee-save */
 #define HOST_BTREG 19 /* callee-save */
 #define EXCLUDE_REG 29 /* FP */
+#define IS_EXCLUDE_REG(hr) ((hr)==EXCLUDE_REG || (hr)==18 || (hr)==16)
 
 #define NATIVE_64 1
 #define HOST_IMM8 1
@@ -18,7 +19,7 @@
 //#define INTERPRETED_DIV64 1
 
 /* ARM calling convention:
-   x0-x18: caller-save
+   x0-x18: caller-save (x18 reserved on Apple Silicon, x16 reserved for veneers/trampolines)
    x19-x28: callee-save */
 
 #define ARG1_REG 0
@@ -37,7 +38,7 @@
 #define LR 30
 #define WZR 31
 #define XZR WZR
-#define CALLER_SAVED_REGS 0x7ffff
+#define CALLER_SAVED_REGS 0x2ffff
 #define HOST_TEMPREG 30
 
 // Note: FP is set to &dynarec_local when executing generated code.

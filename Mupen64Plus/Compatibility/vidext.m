@@ -27,7 +27,7 @@
 #include "api/m64p_vidext.h"
 #include "api/vidext.h"
 #import "MupenGameCore.h"
-#import <OpenGL/gl.h>
+#import <Metal/Metal.h>
 
 #include <dlfcn.h>
 
@@ -57,10 +57,6 @@ EXPORT m64p_error CALL VidExt_SetVideoMode(int Width, int Height, int BitsPerPix
 {
     GET_CURRENT_OR_RETURN(M64ERR_SUCCESS);
 
-    current->_videoWidth = Width;
-    current->_videoHeight = Height;
-    current->_videoBitDepth = BitsPerPixel;
-    
     sActive = 1;
     
     return M64ERR_SUCCESS;
@@ -84,7 +80,6 @@ EXPORT void * CALL VidExt_GL_GetProcAddress(const char* Proc)
 
 EXPORT m64p_error CALL VidExt_GL_SetAttribute(m64p_GLattr Attr, int Value)
 {
-    // TODO configure MSAA here, whatever else is possible
     return M64ERR_UNSUPPORTED;
 }
 
@@ -114,11 +109,25 @@ EXPORT m64p_error CALL VidExt_ResizeWindow(int width, int height)
 
 EXPORT uint32_t CALL VidExt_GL_GetDefaultFramebuffer(void)
 {
-    //GLint FBO = (GLint)[[self.renderDelegate presentationFramebuffer] integerValue];
-    GLint defaultFramebuffer;
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &defaultFramebuffer);
+    return 0;
+}
 
-    return defaultFramebuffer;
+EXPORT void * CALL VidExt_Metal_GetDevice(void)
+{
+    GET_CURRENT_OR_RETURN(NULL);
+    return (__bridge void *)[current metalDevice];
+}
+
+EXPORT void * CALL VidExt_Metal_GetTexture(void)
+{
+    GET_CURRENT_OR_RETURN(NULL);
+    return (__bridge void *)[current metalTexture];
+}
+
+EXPORT void CALL VidExt_Metal_ResizeTexture(int width, int height)
+{
+    GET_CURRENT_OR_RETURN();
+    [current resizeMetalTextureWidth:width height:height];
 }
 
 int VidExt_InFullscreenMode(void)
@@ -132,4 +141,5 @@ int VidExt_VideoRunning(void)
 }
 
 @end
+
 

@@ -17,6 +17,7 @@
 	along with the this software.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#ifdef HAVE_OPENGL
 #include "OGLRender_3_2.h"
 
 #include <stdlib.h>
@@ -548,3 +549,4 @@ Render3DError OpenGLRenderer_3_2::ClearUsingImage() const
 	
 	return OGLERROR_NOERR;
 }
+#endif // HAVE_OPENGL

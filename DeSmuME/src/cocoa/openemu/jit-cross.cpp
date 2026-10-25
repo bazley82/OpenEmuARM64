@@ -22,6 +22,7 @@
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 // SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+#ifdef HAVE_JIT
 #ifdef __aarch64__
 #include "../../utils/arm_arm/arm_gen.cpp"
 #include "../../utils/arm_arm/arm_jit.cpp"
@@ -57,4 +58,5 @@
 #include "../../utils/AsmJit/x86/x86util.cpp"
 #else
 #error unknown arch!
+#endif
 #endif

@@ -232,8 +232,8 @@ _jump_vaddr_x7:
 .globl _jump_vaddr
 _jump_vaddr:
     str    w20, [x29, #fp_cycle_count]
-    ldr    w18, [x29, #fp_next_interrupt]
-    add    w20, w18, w20 /* Count */
+    ldr    w1, [x29, #fp_next_interrupt]
+    add    w20, w1, w20 /* Count */
     str    w20, [x29, #fp_cp0_regs+36] /* Count */
     bl     _get_addr_ht
     ldr    w20, [x29, #fp_cycle_count]
@@ -315,7 +315,7 @@ _do_interrupt:
     bl     _get_addr_ht
     ldr    w1, [x29, #fp_next_interrupt]
     ldr    w20, [x29, #fp_cp0_regs+36] /* Count */
-    sub    w20, w20, w0
+    sub    w20, w20, w1
     br     x0
     
 .globl _fp_exception

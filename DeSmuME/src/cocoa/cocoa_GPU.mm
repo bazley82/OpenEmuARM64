@@ -23,20 +23,25 @@
 #include "../GPU.h"
 #include "../rasterize.h"
 
+#ifdef HAVE_OPENGL
 #ifdef MAC_OS_X_VERSION_10_7
 #include "../OGLRender_3_2.h"
 #else
 #include "../OGLRender.h"
 #endif
-
 #include <OpenGL/OpenGL.h>
+#endif
 
 #undef BOOL
 
 GPU3DInterface *core3DList[] = {
 	&gpu3DNull,
 	&gpu3DRasterize,
+#ifdef HAVE_OPENGL
 	&gpu3Dgl,
+#else
+	&gpu3DNull,
+#endif
 	NULL
 };
 
@@ -841,6 +846,7 @@ void GPU_FillScreenWithBGRA5551(const uint16_t colorValue)
 	}
 }
 
+#ifdef HAVE_OPENGL
 CGLContextObj OSXOpenGLRendererContext = NULL;
 CGLPBufferObj OSXOpenGLRendererPBuffer = NULL;
 
@@ -977,3 +983,14 @@ void SetOpenGLRendererFunctions(bool (*initFunction)(),
 	oglrender_beginOpenGL = beginOGLFunction;
 	oglrender_endOpenGL = endOGLFunction;
 }
+#else
+bool OSXOpenGLRendererInit() { return false; }
+bool OSXOpenGLRendererBegin() { return false; }
+void OSXOpenGLRendererEnd() {}
+bool CreateOpenGLRenderer() { return false; }
+void DestroyOpenGLRenderer() {}
+void RequestOpenGLRenderer_3_2(bool request_3_2) {}
+void SetOpenGLRendererFunctions(bool (*initFunction)(),
+								bool (*beginOGLFunction)(),
+								void (*endOGLFunction)()) {}
+#endif

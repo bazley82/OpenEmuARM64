@@ -27,7 +27,7 @@
 		986F323716D3FF4F00BB38E2 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 986F323616D3FF4F00BB38E2 /* Cocoa.framework */; };
 		986F324116D3FF4F00BB38E2 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 986F323F16D3FF4F00BB38E2 /* InfoPlist.strings */; };
 		986F325116D4014B00BB38E2 /* VectrexGameCore.m in Sources */ = {isa = PBXBuildFile; fileRef = 986F325016D4014B00BB38E2 /* VectrexGameCore.m */; };
-		986F326F16D4096500BB38E2 /* OpenGL.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 986F326E16D4096500BB38E2 /* OpenGL.framework */; };
+		986F326F16D4096500BB38E2 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 986F326E16D4096500BB38E2 /* Metal.framework */; };
 		986F327F16D40A9100BB38E2 /* e6809.c in Sources */ = {isa = PBXBuildFile; fileRef = 986F327216D40A9100BB38E2 /* e6809.c */; };
 		986F328116D40A9100BB38E2 /* loadTGA.c in Sources */ = {isa = PBXBuildFile; fileRef = 986F327516D40A9100BB38E2 /* loadTGA.c */; };
 		986F328216D40A9100BB38E2 /* osint.m in Sources */ = {isa = PBXBuildFile; fileRef = 986F327616D40A9100BB38E2 /* osint.m */; };
@@ -59,7 +59,7 @@
 		986F324216D3FF4F00BB38E2 /* VecXGL-Prefix.pch */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "VecXGL-Prefix.pch"; sourceTree = "<group>"; };
 		986F324F16D4014B00BB38E2 /* VectrexGameCore.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VectrexGameCore.h; sourceTree = "<group>"; };
 		986F325016D4014B00BB38E2 /* VectrexGameCore.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VectrexGameCore.m; sourceTree = "<group>"; };
-		986F326E16D4096500BB38E2 /* OpenGL.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = OpenGL.framework; path = System/Library/Frameworks/OpenGL.framework; sourceTree = SDKROOT; };
+		986F326E16D4096500BB38E2 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
 		986F327116D40A9100BB38E2 /* bios.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = bios.h; sourceTree = "<group>"; };
 		986F327216D40A9100BB38E2 /* e6809.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = e6809.c; sourceTree = "<group>"; };
 		986F327316D40A9100BB38E2 /* e6809.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = e6809.h; sourceTree = "<group>"; };
@@ -81,7 +81,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				98150A8416D412E90085EBA2 /* OpenEmuBase.framework in Frameworks */,
-				986F326F16D4096500BB38E2 /* OpenGL.framework in Frameworks */,
+				986F326F16D4096500BB38E2 /* Metal.framework in Frameworks */,
 				986F323716D3FF4F00BB38E2 /* Cocoa.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -111,7 +111,7 @@
 			isa = PBXGroup;
 			children = (
 				98150A8316D412E90085EBA2 /* OpenEmuBase.framework */,
-				986F326E16D4096500BB38E2 /* OpenGL.framework */,
+				986F326E16D4096500BB38E2 /* Metal.framework */,
 				986F323616D3FF4F00BB38E2 /* Cocoa.framework */,
 				986F323816D3FF4F00BB38E2 /* Other Frameworks */,
 			);
@@ -297,18 +297,26 @@
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_TESTABILITY = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/../Frameworks",
+				);
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
-					GL_SILENCE_DEPRECATION,
 					"$(inherited)",
 				);
 				GCC_SYMBOLS_PRIVATE_EXTERN = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/../OpenEmu/SystemPlugins/Vectrex",
+					"$(PROJECT_DIR)/../OpenEmu-SDK",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				SDKROOT = macosx;
 			};
 			name = Debug;
@@ -329,13 +337,21 @@
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_TESTABILITY = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/../Frameworks",
+				);
 				GCC_C_LANGUAGE_STANDARD = gnu99;
-				GCC_PREPROCESSOR_DEFINITIONS = GL_SILENCE_DEPRECATION;
 				GCC_SYMBOLS_PRIVATE_EXTERN = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/../OpenEmu/SystemPlugins/Vectrex",
+					"$(PROJECT_DIR)/../OpenEmu-SDK",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				SDKROOT = macosx;
 			};
 			name = Release;

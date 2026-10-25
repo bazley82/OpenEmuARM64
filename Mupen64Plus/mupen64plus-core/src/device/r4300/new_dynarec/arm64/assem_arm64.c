@@ -259,8 +259,27 @@ static uintptr_t jump_table_symbols[] = {
   (intptr_t)breakpoint
 };
 
+#if defined(__APPLE__)
+#include <pthread.h>
+#include <libkern/OSCacheControl.h>
+static inline void jit_wx_enable_write(void) {
+    pthread_jit_write_protect_np(0);
+}
+static inline void jit_wx_enable_exec(void) {
+    pthread_jit_write_protect_np(1);
+}
+#else
+static inline void jit_wx_enable_write(void) {}
+static inline void jit_wx_enable_exec(void) {}
+#endif
+
 static void cache_flush(char* start, char* end)
 {
+#if defined(__APPLE__)
+    if (end > start) {
+        sys_icache_invalidate(start, (size_t)(end - start));
+    }
+#else
     // Don't rely on GCC's __clear_cache implementation, as it caches
     // icache/dcache cache line sizes, that can vary between cores on
     // big.LITTLE architectures.
@@ -289,6 +308,7 @@ static void cache_flush(char* start, char* end)
 
     __asm__ volatile("dsb ish" : : : "memory");
     __asm__ volatile("isb" : : : "memory");
+#endif
 }
 
 /* Linker */
@@ -337,7 +357,9 @@ static void *add_pointer(void *src, void* addr)
   assert((ptr2[2]&0x9f000000)==0x10000000); //adr
   //assert((ptr2[3]&0xfc000000)==0x94000000); //bl
   //assert((ptr2[4]&0xfffffc1f)==0xd61f0000); //br
+  jit_wx_enable_write();
   set_jump_target((intptr_t)src,(intptr_t)addr);
+  jit_wx_enable_exec();
   intptr_t ptr_rx=((intptr_t)ptr-(intptr_t)base_addr)+(intptr_t)base_addr_rx;
   cache_flush((void*)ptr_rx, (void*)(ptr_rx+4));
   return ptr2;
@@ -350,7 +372,9 @@ static void *kill_pointer(void *stub)
   int offset=(((signed int)(*ptr<<8)>>13)<<2)|((*ptr>>29)&0x3);
   int *i_ptr=(int*)((intptr_t)ptr+offset);
   assert((*i_ptr&0xfc000000)==0x14000000); //b
+  jit_wx_enable_write();
   set_jump_target((intptr_t)i_ptr,(intptr_t)stub);
+  jit_wx_enable_exec();
   return i_ptr;
 }
 
@@ -431,7 +455,7 @@ static void alloc_reg(struct regstat *cur,int i,signed char tr)
   // registers that have not been used recently.
   if(i>0) {
     for(hr=0;hr<HOST_REGS;hr++) {
-      if(hr!=EXCLUDE_REG&&cur->regmap[hr]==-1) {
+      if(!IS_EXCLUDE_REG(hr)&&cur->regmap[hr]==-1) {
         if(regs[i-1].regmap[hr]!=rs1[i-1]&&regs[i-1].regmap[hr]!=rs2[i-1]&&regs[i-1].regmap[hr]!=rt1[i-1]&&regs[i-1].regmap[hr]!=rt2[i-1]) {
           cur->regmap[hr]=tr;
           cur->dirty&=~(1<<hr);
@@ -443,7 +467,7 @@ static void alloc_reg(struct regstat *cur,int i,signed char tr)
   }
   // Try to allocate any available register
   for(hr=0;hr<HOST_REGS;hr++) {
-    if(hr!=EXCLUDE_REG&&cur->regmap[hr]==-1) {
+    if(!IS_EXCLUDE_REG(hr)&&cur->regmap[hr]==-1) {
       cur->regmap[hr]=tr;
       cur->dirty&=~(1<<hr);
       cur->isconst&=~(1<<hr);
@@ -597,7 +621,7 @@ static void alloc_reg64(struct regstat *cur,int i,signed char tr)
   // registers that have not been used recently.
   if(i>0) {
     for(hr=0;hr<HOST_REGS;hr++) {
-      if(hr!=EXCLUDE_REG&&cur->regmap[hr]==-1) {
+      if(!IS_EXCLUDE_REG(hr)&&cur->regmap[hr]==-1) {
         if(regs[i-1].regmap[hr]!=rs1[i-1]&&regs[i-1].regmap[hr]!=rs2[i-1]&&regs[i-1].regmap[hr]!=rt1[i-1]&&regs[i-1].regmap[hr]!=rt2[i-1]) {
           cur->regmap[hr]=tr|64;
           cur->dirty&=~(1<<hr);
@@ -609,7 +633,7 @@ static void alloc_reg64(struct regstat *cur,int i,signed char tr)
   }
   // Try to allocate any available register
   for(hr=0;hr<HOST_REGS;hr++) {
-    if(hr!=EXCLUDE_REG&&cur->regmap[hr]==-1) {
+    if(!IS_EXCLUDE_REG(hr)&&cur->regmap[hr]==-1) {
       cur->regmap[hr]=tr|64;
       cur->dirty&=~(1<<hr);
       cur->isconst&=~(1<<hr);
@@ -710,12 +734,12 @@ static void alloc_reg_temp(struct regstat *cur,int i,signed char tr)
   // see if it's already allocated
   for(hr=0;hr<HOST_REGS;hr++)
   {
-    if(hr!=EXCLUDE_REG&&cur->regmap[hr]==tr) return;
+    if(!IS_EXCLUDE_REG(hr)&&cur->regmap[hr]==tr) return;
   }
   
   // Try to allocate any available register
   for(hr=HOST_REGS-1;hr>=0;hr--) {
-    if(hr!=EXCLUDE_REG&&cur->regmap[hr]==-1) {
+    if(!IS_EXCLUDE_REG(hr)&&cur->regmap[hr]==-1) {
       cur->regmap[hr]=tr;
       cur->dirty&=~(1<<hr);
       cur->isconst&=~(1<<hr);
@@ -947,7 +971,7 @@ static u_int genjmp(intptr_t addr)
   if(offset<-134217728LL||offset>=134217728LL)
   {
     int n;
-    for(n=0;n<sizeof(jump_table_symbols)/4;n++)
+    for(n=0;n<sizeof(jump_table_symbols)/sizeof(jump_table_symbols[0]);n++)
     {
       if(addr==jump_table_symbols[n])
       {
@@ -5080,8 +5104,8 @@ static void do_miniht_jump(int rs,int rh,int ht) {
   emit_cmp(rh,rs);
   intptr_t jaddr=(intptr_t)out;
   emit_jeq(0);
-  if(rs==18) {
-    // x18 is used for trampoline jumps, move it to another register (x0)
+  if(rs==16||rs==18) {
+    // x16 is used for trampoline jumps, move it to another register (x0)
     emit_mov(rs,0);
     rs=0;
   }
@@ -5113,19 +5137,19 @@ static void do_clear_cache(void)
       uintptr_t start,end;
       for(j=0;j<32;j++) 
       {
-        if(bitmap&(1<<j)) {
+        if(bitmap&(1U<<j)) {
           start=(intptr_t)base_addr_rx+i*131072+j*4096;
-          end=start+4095;
+          end=start+4096;
           j++;
           while(j<32) {
-            if(bitmap&(1<<j)) {
+            if(bitmap&(1U<<j)) {
               end+=4096;
               j++;
             }else{
-              cache_flush((char *)start,(char *)end);
               break;
             }
           }
+          cache_flush((char *)start,(char *)end);
         }
       }
       needs_clear_cache[i]=0;
@@ -5159,10 +5183,12 @@ static void arch_init(void) {
   jump_table_symbols[5] = (intptr_t)cached_interp_DDIVU;
 
   // Trampolines for jumps >128MB
+  jit_wx_enable_write();
   intptr_t *ptr,*ptr2,*ptr3;
   ptr=(intptr_t *)jump_table_symbols;
   ptr2=(intptr_t *)((char *)base_addr+(1<<TARGET_SIZE_2)-JUMP_TABLE_SIZE);
   ptr3=(intptr_t *)((char *)base_addr_rx+(1<<TARGET_SIZE_2)-JUMP_TABLE_SIZE);
+  char *jt_start=(char *)ptr3;
   while((char *)ptr<(char *)jump_table_symbols+sizeof(jump_table_symbols))
   {
     int *ptr4=(int*)ptr2;
@@ -5170,8 +5196,8 @@ static void arch_init(void) {
     if(offset>=-134217728LL&&offset<134217728LL) {
       *ptr4=0x14000000|((offset>>2)&0x3ffffff); // direct branch
     }else{
-      *ptr4=0x58000000|((8>>2)<<5)|18; // ldr x18,[pc,#8]
-      *(ptr4+1)=0xd61f0000|(18<<5);
+      *ptr4=0x58000000|((8>>2)<<5)|16; // ldr x16,[pc,#8]
+      *(ptr4+1)=0xd61f0000|(16<<5);    // br x16
     }
     ptr2++;
     *ptr2=*ptr;
@@ -5179,4 +5205,6 @@ static void arch_init(void) {
     ptr2++;
     ptr3+=2;
   }
+  jit_wx_enable_exec();
+  cache_flush(jt_start, (char *)ptr3);
 }

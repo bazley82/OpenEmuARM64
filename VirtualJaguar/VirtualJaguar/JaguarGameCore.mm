@@ -1,5 +1,5 @@
 #import <OpenEmuBase/OERingBuffer.h>
-#import <OpenGL/gl.h>
+#import <OpenEmuBase/OEGameCore.h>
 #import "JaguarGameCore.h"
 #import "jaguar.h"
 #import "file.h"
@@ -131,12 +131,12 @@ static JaguarGameCore *current;
 
 - (GLenum)pixelFormat
 {
-    return GL_RGBA;
+    return OEPixelFormat_RGBA;
 }
 
 - (GLenum)pixelType
 {
-    return GL_UNSIGNED_INT_8_8_8_8;
+    return OEPixelType_UNSIGNED_INT_8_8_8_8;
 }
 
 - (double)audioSampleRate

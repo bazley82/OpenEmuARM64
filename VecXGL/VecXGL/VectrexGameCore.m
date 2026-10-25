@@ -29,7 +29,7 @@
 #import "VectrexGameCore.h"
 
 #import <OpenEmuBase/OERingBuffer.h>
-#import <OpenGL/gl.h>
+#import <Metal/Metal.h>
 #import "vecx.h"
 #import "osint.h"
 
@@ -39,6 +39,8 @@
     NSString *romPath;
     NSString *overlayFile;
     BOOL overlayIsLoaded;
+    id<MTLDevice> _metalDevice;
+    id<MTLTexture> _metalTexture;
 }
 @end
 
@@ -71,17 +73,13 @@ VectrexGameCore *g_core;
 - (void)executeFrame
 {
     // late init of the overlay
-
-    // check fix, has to be REloaded at each frame, i mean really ?
-    if (![overlayFile isEqualToString:@""] && !overlayIsLoaded)
-    //if (![overlayFile isEqualToString:@""] && !overlayIsLoaded)
+    if (overlayFile.length > 0 && !overlayIsLoaded)
     {
         load_overlay((char *)overlayFile.fileSystemRepresentation);
         overlayIsLoaded = YES;
     }
 
     vecx_emu ((VECTREX_MHZ / 1000) * EMU_TIMER, 0);
-    glFlush();
 }
 
 - (void)startEmulation
@@ -94,8 +92,6 @@ VectrexGameCore *g_core;
     NSFileManager *defaultFileManager = [NSFileManager defaultManager];
     if ([defaultFileManager fileExistsAtPath:[[romPath stringByDeletingPathExtension] stringByAppendingString:@".tga"]])
     {
-        // Too early to load overlay, the context is not ready
-        //load_overlay((char *)[[[romPath stringByDeletingPathExtension] stringByAppendingString:@".tga"] fileSystemRepresentation]);
         overlayFile = [[romPath stringByDeletingPathExtension] stringByAppendingString:@".tga"];
     }
 }
@@ -132,13 +128,14 @@ VectrexGameCore *g_core;
 
     if (sizeof(VECXState) != data.length) {
         block(NO, [NSError errorWithDomain:OEGameCoreErrorDomain code:OEGameCoreCouldNotLoadStateError userInfo:@{
-            NSLocalizedFailureReasonErrorKey: @"THe size of the saved file is different from the size of the state.",
+            NSLocalizedFailureReasonErrorKey: @"The size of the saved file is different from the size of the state.",
         }]);
         return;
     }
 
     VECXState *state = (void *)data.bytes;
     loadVecxState(state);
+    block(YES, nil);
 }
 
 - (OEIntSize)aspectSize
@@ -158,7 +155,29 @@ VectrexGameCore *g_core;
 
 - (OEGameCoreRendering)gameCoreRendering
 {
-    return OEGameCoreRenderingOpenGL2Video;
+    return OEGameCoreRenderingMetal2;
+}
+
+- (void)createMetalTextureWithDevice:(id<MTLDevice>)device
+{
+    _metalDevice = device;
+    MTLTextureDescriptor *desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
+                                                                                    width:videoWidth
+                                                                                   height:videoHeight
+                                                                                mipmapped:NO];
+    desc.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+    _metalTexture = [device newTextureWithDescriptor:desc];
+    osint_initMetal(_metalDevice, _metalTexture);
+}
+
+- (id<MTLTexture>)metalTexture
+{
+    return _metalTexture;
+}
+
+- (id<MTLDevice>)metalDevice
+{
+    return _metalDevice;
 }
 
 - (const void *)videoBuffer
@@ -166,19 +185,19 @@ VectrexGameCore *g_core;
     return NULL;
 }
 
-- (GLenum)pixelFormat
+- (uint32_t)pixelFormat
 {
-    return GL_BGRA;
+    return OEPixelFormat_BGRA;
 }
 
-- (GLenum)pixelType
+- (uint32_t)pixelType
 {
-    return GL_UNSIGNED_INT_8_8_8_8;
+    return OEPixelType_UNSIGNED_INT_8_8_8_8_REV;
 }
 
-- (GLenum)internalPixelFormat
+- (NSInteger)bytesPerRow
 {
-    return GL_RGB8;
+    return videoWidth * 4;
 }
 
 - (double)audioSampleRate

@@ -286,6 +286,15 @@ void GraphicsDrawer::_updateViewport() const
 		s32 HEIGHT = std::max(roundup(gSP.viewport.height, scaleY), 0);
 		_adjustViewportToClipRatio(X, Y, WIDTH, HEIGHT);
 		gfxContext.setViewport(X, Y, WIDTH, HEIGHT);
+		static FILE * s_bootLog = fopen("/tmp/gliden64_boot.log", "a");
+		static int s_vpCount = 0;
+		if (s_bootLog && s_vpCount++ < 100) {
+			fprintf(s_bootLog, "VP_OFFSCREEN: X=%d Y=%d W=%d H=%d vtrans=(%.1f,%.1f) vscale=(%.1f,%.1f) vpx=%.1f vpy=%.1f vpw=%.1f vph=%.1f orig=(%u,%u) scale=%.2f\n",
+				X, Y, WIDTH, HEIGHT, gSP.viewport.vtrans[0], gSP.viewport.vtrans[1], gSP.viewport.vscale[0], gSP.viewport.vscale[1],
+				gSP.viewport.x, gSP.viewport.y, gSP.viewport.width, gSP.viewport.height,
+				pCurrentBuffer->m_originX, pCurrentBuffer->m_originY, scaleX);
+			fflush(s_bootLog);
+		}
 	}
 	gSP.changed &= ~CHANGED_VIEWPORT;
 }
@@ -305,7 +314,8 @@ void GraphicsDrawer::_updateScreenCoordsViewport(const FrameBuffer * _pBuffer) c
 		viewportScaleY = wnd.getScaleY();
 	} else {
 		bufferWidth = pCurrentBuffer->m_width;
-		bufferHeight = VI_GetMaxBufferHeight(static_cast<u16>(bufferWidth));
+		bufferHeight = (pCurrentBuffer->m_height > 1) ? pCurrentBuffer->m_height :
+			(VI.height > 1 ? VI.height : VI_GetMaxBufferHeight(static_cast<u16>(bufferWidth)));
 		viewportScaleX = viewportScaleY = pCurrentBuffer->m_scale;
 		X = roundup(f32(pCurrentBuffer->m_originX), viewportScaleX);
 		Y = roundup(f32(pCurrentBuffer->m_originY), viewportScaleY);
@@ -1285,6 +1295,16 @@ void GraphicsDrawer::drawTexturedRect(const TexturedRectParams & _params)
 
 	f32 scaleX, scaleY;
 	calcCoordsScales(pCurrentBuffer, scaleX, scaleY);
+	static FILE * s_bootLog = fopen("/tmp/gliden64_boot.log", "a");
+	static int s_trCount = 0;
+	if (s_bootLog && s_trCount++ < 100) {
+		fprintf(s_bootLog, "TEXRECT_CALC: ul=(%.1f,%.1f) lr=(%.1f,%.1f) scale=(%.6f,%.6f) bufW=%u bufH=%u colW=%u VI.w=%u\n",
+			_params.ulx, _params.uly, _params.lrx, _params.lry, scaleX, scaleY,
+			pCurrentBuffer ? pCurrentBuffer->m_width : 0,
+			pCurrentBuffer ? pCurrentBuffer->m_height : 0,
+			gDP.colorImage.width, VI.width);
+		fflush(s_bootLog);
+	}
 	const float Z = (gDP.otherMode.depthSource == G_ZS_PRIM) ? gDP.primDepth.z : 0.0f;
 	const float W = 1.0f;
 	const f32 ulx = _params.ulx * (2.0f * scaleX) - 1.0f;
