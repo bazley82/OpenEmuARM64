@@ -1,0 +1,215 @@
+diff --git a/pcsx2/GS/Renderers/Metal/GSDeviceMTL.mm b/pcsx2/GS/Renderers/Metal/GSDeviceMTL.mm
+index aaa7ba4..9a87c78 100644
+--- a/pcsx2/GS/Renderers/Metal/GSDeviceMTL.mm
++++ b/pcsx2/GS/Renderers/Metal/GSDeviceMTL.mm
+@@ -791,7 +791,32 @@ static void OnMainThread(Fn&& fn)
+ 	return RenderAPI::Metal;
+ }
+ 
+-bool GSDeviceMTL::HasSurface()  const { return static_cast<bool>(m_layer);}
++#include <atomic>
++#include <mutex>
++
++static id<MTLDevice> s_oe_metal_device = nil;
++static id<MTLTexture> s_oe_metal_texture = nil;
++static void (*s_oe_will_present)(void*) = nullptr;
++static void (*s_oe_did_present)(void*) = nullptr;
++static void* s_oe_present_ctx = nullptr;
++static std::mutex s_oe_metal_mutex;
++
++extern "C" void PCSX2_SetExternalMetalTarget(
++	void* mtl_device,
++	void* mtl_texture,
++	void (*will_present)(void*),
++	void (*did_present)(void*),
++	void* ctx)
++{
++	std::lock_guard<std::mutex> lock(s_oe_metal_mutex);
++	s_oe_metal_device = (__bridge id<MTLDevice>)mtl_device;
++	s_oe_metal_texture = (__bridge id<MTLTexture>)mtl_texture;
++	s_oe_will_present = will_present;
++	s_oe_did_present = did_present;
++	s_oe_present_ctx = ctx;
++}
++
++bool GSDeviceMTL::HasSurface()  const { return static_cast<bool>(m_layer) || (s_oe_metal_texture != nil); }
+ 
+ void GSDeviceMTL::AttachSurfaceOnMainThread()
+ {
+@@ -918,22 +943,29 @@ static bool ConvertShaderNotNeeded(ShaderConvert shader)
+ 	if (!GSDevice::Create(vsync_mode, allow_present_throttle))
+ 		return false;
+ 
+-	NSString* ns_adapter_name = [NSString stringWithUTF8String:GSConfig.Adapter.c_str()];
+-	auto devs = MRCTransfer(MTLCopyAllDevices());
+-	for (id<MTLDevice> dev in devs.Get())
++	if (s_oe_metal_device)
+ 	{
+-		if ([[dev name] isEqualToString:ns_adapter_name])
+-			m_dev = GSMTLDevice(MRCRetain(dev));
++		m_dev = GSMTLDevice(MRCRetain(s_oe_metal_device));
+ 	}
+-	if (!m_dev.dev)
++	else
+ 	{
+-		if (GSConfig.Adapter == GetDefaultAdapter())
+-			Console.WriteLn("Metal: Using default adapter");
+-		else if (!GSConfig.Adapter.empty())
+-			Console.Warning("Metal: Couldn't find adapter %s, using default", GSConfig.Adapter.c_str());
+-		m_dev = GSMTLDevice(MRCTransfer(MTLCreateSystemDefaultDevice()));
++		NSString* ns_adapter_name = [NSString stringWithUTF8String:GSConfig.Adapter.c_str()];
++		auto devs = MRCTransfer(MTLCopyAllDevices());
++		for (id<MTLDevice> dev in devs.Get())
++		{
++			if ([[dev name] isEqualToString:ns_adapter_name])
++				m_dev = GSMTLDevice(MRCRetain(dev));
++		}
+ 		if (!m_dev.dev)
+-			Host::ReportErrorAsync(TRANSLATE_SV("GSDeviceMTL", "No Metal Devices Available"), TRANSLATE_SV("GSDeviceMTL", "No Metal-supporting GPUs were found.  PCSX2 requires a Metal GPU (available on all Macs from 2012 onwards)."));
++		{
++			if (GSConfig.Adapter == GetDefaultAdapter())
++				Console.WriteLn("Metal: Using default adapter");
++			else if (!GSConfig.Adapter.empty())
++				Console.Warning("Metal: Couldn't find adapter %s, using default", GSConfig.Adapter.c_str());
++			m_dev = GSMTLDevice(MRCTransfer(MTLCreateSystemDefaultDevice()));
++			if (!m_dev.dev)
++				Host::ReportErrorAsync(TRANSLATE_SV("GSDeviceMTL", "No Metal Devices Available"), TRANSLATE_SV("GSDeviceMTL", "No Metal-supporting GPUs were found.  PCSX2 requires a Metal GPU (available on all Macs from 2012 onwards)."));
++		}
+ 	}
+ 
+ 	m_name = [[m_dev.dev name] UTF8String];
+@@ -968,21 +1000,28 @@ static bool ConvertShaderNotNeeded(ShaderConvert shader)
+ 		if (!AcquireWindow(true))
+ 			return false;
+ 
+-		OnMainThread([this]
++		if (!s_oe_metal_texture)
+ 		{
+-			AttachSurfaceOnMainThread();
+-		});
++			OnMainThread([this]
++			{
++				AttachSurfaceOnMainThread();
++			});
+ 
+-		// Metal does not support mailbox.
+-		m_vsync_mode = (m_vsync_mode == GSVSyncMode::Mailbox) ? GSVSyncMode::FIFO : m_vsync_mode;
+-		[m_layer setDisplaySyncEnabled:m_vsync_mode == GSVSyncMode::FIFO];
++			// Metal does not support mailbox.
++			m_vsync_mode = (m_vsync_mode == GSVSyncMode::Mailbox) ? GSVSyncMode::FIFO : m_vsync_mode;
++			[m_layer setDisplaySyncEnabled:m_vsync_mode == GSVSyncMode::FIFO];
++		}
++		else
++		{
++			m_vsync_mode = GSVSyncMode::Disabled;
++		}
+ 	}
+ 	else
+ 	{
+ 		return false;
+ 	}
+ 
+-	MTLPixelFormat layer_px_fmt = [m_layer pixelFormat];
++	MTLPixelFormat layer_px_fmt = s_oe_metal_texture ? [s_oe_metal_texture pixelFormat] : [m_layer pixelFormat];
+ 
+ 	m_features.broken_point_sampler = false;
+ 	m_features.vs_expand = !GSConfig.DisableVertexShaderExpand;
+@@ -1288,7 +1327,7 @@ static bool ConvertShaderNotNeeded(ShaderConvert shader)
+ 	if (!AcquireWindow(false))
+ 		return false;
+ 
+-	if (m_window_info.type == WindowInfo::Type::Surfaceless)
++	if (m_window_info.type == WindowInfo::Type::Surfaceless || s_oe_metal_texture)
+ 		return true;
+ 
+ 	OnMainThread([this] { AttachSurfaceOnMainThread(); });
+@@ -1354,6 +1393,37 @@ static bool ConvertShaderNotNeeded(ShaderConvert shader)
+ { @autoreleasepool {
+ 	if (m_capture_start_frame && FrameNo() == m_capture_start_frame)
+ 		s_capture_next = true;
++	if (s_oe_metal_texture)
++	{
++		if (frame_skip || !g_gs_device)
++		{
++			ImGui::EndFrame();
++			return PresentResult::FrameSkipped;
++		}
++		id<MTLTexture> targetTex = nil;
++		void (*willCb)(void*) = nullptr;
++		void* cbCtx = nullptr;
++		{
++			std::lock_guard<std::mutex> lock(s_oe_metal_mutex);
++			targetTex = s_oe_metal_texture;
++			willCb = s_oe_will_present;
++			cbCtx = s_oe_present_ctx;
++		}
++		if (!targetTex)
++		{
++			ImGui::EndFrame();
++			return PresentResult::FrameSkipped;
++		}
++		if (willCb)
++			willCb(cbCtx);
++		id<MTLCommandBuffer> buf = GetRenderCmdBuf();
++		EndRenderPass();
++		[m_pass_desc colorAttachments][0].texture = targetTex;
++		id<MTLRenderCommandEncoder> enc = [buf renderCommandEncoderWithDescriptor:m_pass_desc];
++		[enc setLabel:@"Present"];
++		m_current_render.encoder = MRCRetain(enc);
++		return PresentResult::OK;
++	}
+ 	if (frame_skip || m_window_info.type == WindowInfo::Type::Surfaceless || !g_gs_device)
+ 	{
+ 		ImGui::EndFrame();
+@@ -1383,6 +1453,24 @@ static bool ConvertShaderNotNeeded(ShaderConvert shader)
+ 	ImGui::Render();
+ 	RenderImGui(ImGui::GetDrawData());
+ 	EndRenderPass();
++	if (s_oe_metal_texture)
++	{
++		MRCOwned<id<MTLCommandBuffer>> cmdbuf = MRCRetain(m_current_render_cmdbuf);
++		FlushEncoders();
++		if (cmdbuf)
++			[cmdbuf waitUntilScheduled];
++		FrameCompleted();
++		void (*didCb)(void*) = nullptr;
++		void* cbCtx = nullptr;
++		{
++			std::lock_guard<std::mutex> lock(s_oe_metal_mutex);
++			didCb = s_oe_did_present;
++			cbCtx = s_oe_present_ctx;
++		}
++		if (didCb)
++			didCb(cbCtx);
++		return;
++	}
+ 	if (m_current_drawable)
+ 	{
+ 		const bool use_present_drawable = m_use_present_drawable == UsePresentDrawable::Always ||
+diff --git a/pcsx2/Host/AudioStream.cpp b/pcsx2/Host/AudioStream.cpp
+index e42e5e4..a6e968f 100644
+--- a/pcsx2/Host/AudioStream.cpp
++++ b/pcsx2/Host/AudioStream.cpp
+@@ -555,8 +555,22 @@ void AudioStream::EndWrite(u32 num_frames)
+ 	WriteChunk(m_staging_buffer.get());
+ }
+ 
++static void (*s_oe_audio_callback)(const float* samples, uint32_t num_frames, void* ctx) = nullptr;
++static void* s_oe_audio_ctx = nullptr;
++
++extern "C" void PCSX2_SetOpenEmuAudioCallback(void (*cb)(const float* samples, uint32_t num_frames, void* ctx), void* ctx)
++{
++	s_oe_audio_callback = cb;
++	s_oe_audio_ctx = ctx;
++}
++
+ void AudioStream::WriteChunk(const SampleType* chunk)
+ {
++	if (s_oe_audio_callback)
++	{
++		s_oe_audio_callback(chunk, CHUNK_SIZE, s_oe_audio_ctx);
++		return;
++	}
+ 	if (!IsExpansionEnabled() && !IsStretchEnabled())
+ 	{
+ 		InternalWriteFrames(chunk, CHUNK_SIZE);

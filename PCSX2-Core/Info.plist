@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>PCSX2</string>
+	<key>CFBundleIdentifier</key>
+	<string>org.openemu.PCSX2</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>PCSX2</string>
+	<key>CFBundlePackageType</key>
+	<string>BNDL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>2.7.73</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>MacOSX</string>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>2.7.73</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>12.0</string>
+	<key>NSPrincipalClass</key>
+	<string>OEGameCoreController</string>
+	<key>OEGameCoreClass</key>
+	<string>PCSX2GameCore</string>
+	<key>OEGameCoreOptions</key>
+	<dict>
+		<key>openemu.system.ps2</key>
+		<dict>
+			<key>OEGameCoreHasGlitches</key>
+			<false/>
+			<key>OEGameCoreSupportsCheatCode</key>
+			<false/>
+			<key>OEGameCoreSupportsMultipleDiscs</key>
+			<true/>
+			<key>OEGameCoreSupportsDisplayModeChange</key>
+			<false/>
+		</dict>
+	</dict>
+	<key>OEGameCorePlayerCount</key>
+	<string>2</string>
+	<key>OEProjectURL</key>
+	<string>https://github.com/bazley82/PCSX2ARM64</string>
+	<key>OESystemIdentifiers</key>
+	<array>
+		<string>openemu.system.ps2</string>
+	</array>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+</dict>
+</plist>

@@ -50,7 +50,7 @@ fi
 
 # 2. Deploy Frameworks
 echo "--- Deploying Frameworks ---"
-for fw_dir in "$BUILD_DIR" "$SRCROOT/Frameworks" "$SRCROOT/OpenEmu-SDK/build/Release"; do
+for fw_dir in "$SRCROOT/Frameworks" "$SRCROOT/OpenEmu-SDK/build/Release" "$BUILD_DIR"; do
     if [ -d "$fw_dir" ]; then
         find "$fw_dir" -maxdepth 1 -name "*.framework" -exec cp -Rf {} "$TARGET_APP/Contents/Frameworks/" \; 2>/dev/null || true
     fi
@@ -58,7 +58,7 @@ done
 
 # 3. Deploy Systems
 echo "--- Deploying System Plugins ---"
-for sys_dir in "$BUILD_DIR" "$SRCROOT/OpenEmu/build/Release" "$SRCROOT/build/Release"; do
+for sys_dir in "$SRCROOT/OpenEmu/build/Release" "$SRCROOT/build/Release" "$BUILD_DIR"; do
     if [ -d "$sys_dir" ]; then
         find "$sys_dir" -maxdepth 1 -name "*.oesystemplugin" -exec cp -Rf {} "$TARGET_APP/Contents/PlugIns/Systems/" \; 2>/dev/null || true
     fi
@@ -76,6 +76,7 @@ fi
 CORE_SOURCES=(
     "$SRCROOT/Flycast-Core/build/Release/Flycast.oecoreplugin"
     "$SRCROOT/PPSSPP-Core/build/Release/PPSSPP.oecoreplugin"
+    "$SRCROOT/PCSX2-Core/build/Release/PCSX2.oecoreplugin"
     "$SRCROOT/Mupen64Plus/build/Release/Mupen64Plus.oecoreplugin"
     "$SRCROOT/VecXGL/build/Release/VecXGL.oecoreplugin"
     "$SRCROOT/DeSmuME/src/cocoa/build/Release/DeSmuME.oecoreplugin"
@@ -92,7 +93,6 @@ done
 
 # Purge any obsolete cores with legacy OpenGL
 rm -rf "$TARGET_APP/Contents/PlugIns/Cores/VICE.oecoreplugin"
-rm -rf "$TARGET_APP/Contents/PlugIns/Cores/dolphin.oecoreplugin"
 rm -rf "$TARGET_APP/Contents/PlugIns/Cores/MAME.oecoreplugin"
 
 # 5. Fix RPATHs for JIT / 3D cores
@@ -116,7 +116,8 @@ fi
 
 # 7. Deep Ad-Hoc Signing & Quarantine Removal
 echo "--- Sanitizing Quarantine & Deep Signing ---"
-xattr -cr "$TARGET_APP"
+find "$TARGET_APP" -type l ! -exec test -e {} \; -delete 2>/dev/null || true
+xattr -cr "$TARGET_APP" 2>/dev/null || true
 
 # Sign Frameworks
 for fw in "$TARGET_APP/Contents/Frameworks"/*.framework; do
@@ -139,7 +140,17 @@ for core in "$TARGET_APP/Contents/PlugIns/Cores"/*.oecoreplugin; do
     fi
 done
 
-# Sign Helpers & Main App
+# Sign Helpers, XPC Services, App Extensions & Main App
+for xpc in "$TARGET_APP/Contents/XPCServices"/*.xpc; do
+    if [ -d "$xpc" ]; then
+        codesign --force --deep --sign - --timestamp=none "$xpc" 2>/dev/null || true
+    fi
+done
+for appex in "$TARGET_APP/Contents/PlugIns"/*.appex; do
+    if [ -d "$appex" ]; then
+        codesign --force --deep --sign - --timestamp=none "$appex" 2>/dev/null || true
+    fi
+done
 if [ -f "$TARGET_APP/Contents/MacOS/OpenEmuHelperApp" ]; then
     codesign --force --sign - --timestamp=none "$TARGET_APP/Contents/MacOS/OpenEmuHelperApp"
 fi
@@ -149,7 +160,6 @@ codesign --force --sign - --timestamp=none "$TARGET_APP"
 if [ -d "$USER_CORES_DIR" ]; then
     echo "--- Syncing Cores to $USER_CORES_DIR ---"
     rm -rf "$USER_CORES_DIR/VICE.oecoreplugin"
-    rm -rf "$USER_CORES_DIR/dolphin.oecoreplugin"
     rm -rf "$USER_CORES_DIR/MAME.oecoreplugin"
     cp -Rf "$TARGET_APP/Contents/PlugIns/Cores"/*.oecoreplugin "$USER_CORES_DIR/" 2>/dev/null || true
 fi

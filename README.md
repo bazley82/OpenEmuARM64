@@ -10,6 +10,8 @@ This version of OpenEmu has been specifically patched to run natively on Apple S
 
 ### Key Modifications:
 - **Full ARM64 Suite:** Successfully ported and verified all **26+ emulation cores** (Flycast, PPSSPP, Nestopia, BSNES, Mupen64Plus, Snes9x, DeSmuME, Genesis Plus GX, etc.) for native Apple Silicon compatibility.
+- **Sony PlayStation 2 (Early Alpha Testing):** Integrated native Sony PlayStation 2 support powered by [PCSX2ARM64](https://github.com/bazley82/PCSX2ARM64) (`PCSX2.oecoreplugin` + `PlayStation 2.oesystemplugin`), featuring native Apple Silicon ARM64 EE/VU/IOP JIT recompilers, direct GPU-to-GPU Metal 2 rendering (`GSDeviceMTL` → `MTLTexture`), OpenEmu ring-buffer audio, and DualShock 2 controls. *Currently in early alpha testing.*
+- **Nintendo Wii & GameCube Separation:** Added native `Wii.oesystemplugin` paired with Dolphin and updated GameCube header inspection so `.rvz`/`.iso` discs cleanly separate into their respective libraries.
 - **Sega Dreamcast & Pure Metal 3D:** Added native Sega Dreamcast system support powered by Flycast with a custom, 100% native Apple Silicon Metal 2 renderer (`MTL3DGameRenderer`), continuous IEEE 754 float32 log-depth, and zero OpenGL/MoltenVK translation layers.
 - **Modern Build Standards:** Updated all projects to `MACOSX_DEPLOYMENT_TARGET = 11.0` and resolved hundreds of narrowing conversion and linkage errors.
 - **C64 Support:** Integrated Commodore 64 system support directly into the app bundle.
@@ -38,6 +40,8 @@ Currently, OpenEmu can load the following game engines as plugins:
 * Nintendo (NES) / Famicom ([Nestopia](https://gitlab.com/jgemu/nestopia), [FCEU](https://github.com/TASEmulators/fceux)) - **[FIXED FOR ARM64]**
 * Nintendo 64 ([Mupen64Plus](https://github.com/mupen64plus)) - **[NATIVE SUPPORT VERIFIED]**
 * Nintendo DS ([DeSmuME](https://github.com/TASEmulators/desmume)) - **[FIXED FOR ARM64]**
+* Nintendo GameCube ([Dolphin](https://dolphin-emu.org/)) - **[FIXED FOR ARM64]**
+* Nintendo Wii ([Dolphin](https://dolphin-emu.org/)) - **[FIXED FOR ARM64]**
 * Odyssey² / Videopac+ ([O2EM](https://sourceforge.net/projects/o2em/)) - **[FIXED FOR ARM64]**
 * Sega 32X ([picodrive](https://github.com/notaz/picodrive)) - **[FIXED FOR ARM64]**
 * Sega CD / Mega CD ([Genesis Plus](https://github.com/ekeeke/Genesis-Plus-GX)) - **[FIXED FOR ARM64]**
@@ -46,7 +50,8 @@ Currently, OpenEmu can load the following game engines as plugins:
 * Sega Master System ([Genesis Plus](https://github.com/ekeeke/Genesis-Plus-GX)) - **[FIXED FOR ARM64]**
 * Sega Saturn ([Mednafen](https://mednafen.github.io)) - **[FIXED FOR ARM64]**
 * Sony PlayStation ([Mednafen](https://mednafen.github.io)) - **[FIXED FOR ARM64]**
-* Sony PSP ([PPSSPP](https://github.com/hrydgard/ppsspp)) - **[FIXED FOR ARM64]**
+* Sony PlayStation 2 ([PCSX2ARM64](https://github.com/bazley82/PCSX2ARM64)) - **[EARLY ALPHA — 100% NATIVE ARM64 & METAL 2]**
+* Sony PSP ([PPSSPP](https://github.com/hrydgard/ppsspp)) - **[100% PURE METAL NATIVE]**
 * Super Nintendo (SNES) ([BSNES](https://github.com/bsnes-emu/bsnes), [Snes9x](https://github.com/snes9xgit/snes9x)) - **[FIXED FOR ARM64]**
 * Vectrex ([VecXGL](https://github.com/james7780/VecXGL)) - **[FIXED FOR ARM64]**
 * 3DO ([4DO](https://github.com/fourdo/fourdo)) - **[FIXED FOR ARM64]**

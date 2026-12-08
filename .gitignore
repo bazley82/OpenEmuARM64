@@ -27,5 +27,10 @@ Build/
 DerivedData/
 build_*.log
 *.tar.gz
+*.zip
 Releases/
 OpenEmu/OEGoogleDriveSecrets.swift
+PCSX2-Core/build/
+PCSX2-Core/deps/
+PCSX2-Core/pcsx2/
+PCSX2-Core/metallibs/
